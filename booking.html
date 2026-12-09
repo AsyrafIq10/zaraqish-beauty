@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("customer");</script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a><a class="push" href="login.html">Login</a>
+  </nav></header>
+  <main>
+    <h1>Book an appointment</h1>
+    <ol class="steps" id="steps"><li>Service</li><li>Date &amp; time</li><li>Details</li><li>Review</li><li>Deposit</li></ol>
+
+    <section class="panel">
+      <h2>Choose one service</h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="grid" id="list"></div>
+    </section>
+    <section class="panel hide narrow">
+      <h2>Choose date and time</h2>
+      <label for="date">Date</label><input type="date" id="date">
+      <div class="tabs" id="slots"></div>
+    </section>
+    <section class="panel hide narrow">
+      <h2>Your details</h2>
+      <div class="box" id="who"></div>
+      <label for="notes">Notes: allergies, skin concerns (optional)</label><textarea id="notes" maxlength="300" rows="3" aria-describedby="notesHelp"></textarea>
+      <p class="small" id="notesHelp">Filled in from your profile. Changes here apply to this booking only.</p>
+    </section>
+    <section class="panel hide narrow">
+      <h2>Review</h2>
+      <div class="box" id="summary"></div>
+      <label><input type="checkbox" id="agree">I agree to the deposit terms and to the use of my details for this booking.</label>
+    </section>
+    <section class="panel hide narrow">
+      <h2>Pay the deposit</h2>
+      <div class="box" id="pay"></div>
+      <label for="receipt">Upload receipt (JPG or PNG, max 2MB) *</label>
+      <input type="file" id="receipt" accept="image/jpeg,image/png">
+    </section>
+
+    <p class="error" id="error" role="alert"></p>
+    <div class="row" id="buttons">
+      <button class="btn light" id="back">Back</button>
+      <button class="btn" id="next">Next</button>
+    </div>
+    <section class="hide narrow" id="done"></section>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script src="js/booking.js"></script>
+</body>
+</html>

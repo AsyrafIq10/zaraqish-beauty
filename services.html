@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Services | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a><a class="push" href="login.html">Login</a>
+  </nav></header>
+  <main class="menu-page">
+    <section class="menu-hero">
+      <p class="eyebrow">Treatment menu</p>
+      <h1>Our Treatments</h1>
+      <p>Browse the full menu. Prices shown include current promotions.</p>
+      <div class="menu-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2a8 8 0 016.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/></svg>
+          <input id="q" type="search" placeholder="Search treatments" aria-label="Search treatments" autocomplete="off">
+        </label>
+        <label class="toggle"><input type="checkbox" id="promoOnly">Promotions only</label>
+      </div>
+    </section>
+
+    <div class="jump" id="jump" role="navigation" aria-label="Treatment categories"></div>
+    <p class="small menu-count" id="count" role="status" aria-live="polite"></p>
+    <div id="menu"></div>
+    <p class="error" id="msg" role="status"></p>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script>
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2a8 8 0 110 16 8 8 0 010-16zm-1 3h2v5.6l3.7 2.2-1 1.7L11 13.7z"/></svg>';
+    let spy = null, jumping = false, jumpTimer = 0;
+
+    function itemHtml(s) {
+      const save = onPromo(s) ? round2(s.normal - s.promo) : 0;
+      const price = (onPromo(s) ? "<s>" + money(s.normal) + "</s> " : "") + "<b>" + money(priceOf(s)) + "</b>";
+      const action = !s.available ? '<span class="mi-note">Currently unavailable</span>'
+        : s.enquire ? '<span class="mi-note">Consultation needed</span><button type="button" class="btn light" data-ask="' + esc(s.name) + '">Ask</button>'
+        : '<a class="btn" href="booking.html?service=' + encodeURIComponent(s.id) + '" aria-label="Book ' + esc(s.name) + '">Book</a>';
+      return '<li class="menu-item' + (s.available ? "" : " off") + '"><div class="mi-top"><span class="mi-name">' + esc(s.name) +
+        '</span><span class="mi-dots" aria-hidden="true"></span><span class="mi-price">' + price + "</span></div>" +
+        '<div class="mi-bottom"><span class="mi-time">' + CLOCK + s.minutes + " min</span>" +
+        (save ? '<span class="tag">PROMO · Save ' + money(save) + "</span>" : "") + action + "</div></li>";
+    }
+
+    function drawMenu() {
+      const data = getCatalog(), q = $("q").value.trim().toLowerCase(), promo = $("promoOnly").checked;
+      let total = 0;
+      const shown = [];
+      const html = data.groups.map(g => {
+        const all = data.services.filter(s => s.group === g.id);
+        const list = all.filter(s => (!q || s.name.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)) && (!promo || onPromo(s)));
+        if (!list.length) return "";
+        total += list.length; shown.push(g);
+        const prices = all.filter(s => s.available).map(priceOf);
+        return '<section class="menu-sec" id="' + esc(g.id) + '" aria-labelledby="h-' + esc(g.id) + '"><div class="menu-head"><h2 id="h-' + esc(g.id) + '">' +
+          esc(g.name) + "</h2><span>" + all.length + " treatment" + (all.length === 1 ? "" : "s") + (prices.length ? " · from " + money(Math.min(...prices)) : "") +
+          '</span></div><ul class="menu-list">' + list.map(itemHtml).join("") + "</ul></section>";
+      }).join("");
+      $("menu").innerHTML = html || '<div class="box menu-empty"><p>No treatments match' + (q ? " “" + esc($("q").value.trim()) + "”" : "") +
+        (promo ? " with a promotion" : "") + '.</p><button type="button" class="btn light" id="reset">Clear search</button></div>';
+      $("jump").innerHTML = shown.map(g => '<a href="#' + esc(g.id) + '" data-sec="' + esc(g.id) + '">' + esc(g.name) + "</a>").join("");
+      $("count").textContent = q || promo ? total + " treatment" + (total === 1 ? "" : "s") + " found" : total + " treatments in " + shown.length + " categories";
+      watchSections();
+      return total;
+    }
+
+    // Highlight the category chip for the section currently on screen.
+    function setActive(id) {
+      $("jump").querySelectorAll("a").forEach(a => {
+        const on = a.dataset.sec === id;
+        a.classList.toggle("active", on);
+        if (on) {
+          a.setAttribute("aria-current", "true");
+          // Keep the chip visible in the sideways-scrolling bar without moving the page.
+          const bar = $("jump");
+          if (a.offsetLeft < bar.scrollLeft || a.offsetLeft + a.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = a.offsetLeft - 16;
+        } else a.removeAttribute("aria-current");
+      });
+    }
+    function watchSections() {
+      if (spy) spy.disconnect();
+      const secs = [...document.querySelectorAll(".menu-sec")];
+      if (secs[0]) setActive(secs[0].id);
+      if (!("IntersectionObserver" in window)) return;
+      spy = new IntersectionObserver(entries => {
+        const top = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top && !jumping) setActive(top.target.id);
+      }, { rootMargin: "-80px 0px -60% 0px" });
+      secs.forEach(s => spy.observe(s));
+    }
+    function goTo(id, smooth) {
+      const sec = document.getElementById(id);
+      if (!sec || !sec.classList.contains("menu-sec")) return false;
+      setActive(id);
+      jumping = true; clearTimeout(jumpTimer);
+      jumpTimer = setTimeout(() => { jumping = false; }, smooth ? 900 : 400);
+      const top = sec.getBoundingClientRect().top + window.scrollY - $("jump").offsetHeight - 8;
+      window.scrollTo({ top, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
+      return true;
+    }
+
+    $("jump").onclick = e => {
+      const a = e.target.closest("a[data-sec]");
+      if (!a) return;
+      e.preventDefault();
+      history.replaceState(null, "", "#" + a.dataset.sec);
+      goTo(a.dataset.sec, true);
+    };
+    $("q").oninput = drawMenu;
+    $("q").onchange = () => { if ($("q").value.trim()) toast(drawMenu() + " treatment(s) found for “" + $("q").value.trim() + "”.", "info"); };
+    $("promoOnly").onchange = () => {
+      const n = drawMenu();
+      toast($("promoOnly").checked ? "Showing " + n + " treatment" + (n === 1 ? "" : "s") + " on promotion." : "Showing all treatments.", "info");
+    };
+    $("menu").onclick = e => {
+      if (e.target.id === "reset") {
+        $("q").value = ""; $("promoOnly").checked = false; drawMenu(); $("q").focus();
+        toast("Search cleared. Showing the full menu.", "info"); return;
+      }
+      const ask = e.target.closest("[data-ask]");
+      if (!ask) return;
+      if (SETTINGS.shopPhone) { toast("Opening WhatsApp to ask the shop.", "info"); window.open("https://wa.me/" + SETTINGS.shopPhone); }
+      else { $("msg").textContent = "Please ask at the shop about " + ask.dataset.ask + "."; toast(ask.dataset.ask + " needs a consultation. Please ask at the shop.", "info"); }
+    };
+    // Admin changes to services in another tab appear straight away.
+    window.addEventListener("storage", e => { if (e.key === "zq_catalog" || e.key === null) { drawMenu(); toast("The treatment menu was updated.", "info"); } });
+
+    drawMenu();
+    if (location.hash) goTo(location.hash.slice(1), false);
+  </script>
+</body>
+</html>

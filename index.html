@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a><a class="push" href="login.html">Login</a>
+  </nav></header>
+  <main>
+    <section class="hero">
+      <img src="img/logo.jpg" alt="Zaraqish Beauty Spa and Aesthetic Centre">
+      <h1>Beauty Spa &amp; Aesthetic Centre</h1>
+      <p>Facials, skin enhancement, body contouring and waxing.</p>
+      <p><br><a class="btn gold" href="booking.html">Book Now</a></p>
+    </section>
+    <section class="about">
+      <img src="img/about us.jpeg" alt="Illustration of the Zaraqish team">
+      <div>
+        <h2>About Us</h2>
+        <p>Welcome to Zaraqish Beauty Spa &amp; Aesthetic Centre. We offer facials, skin enhancement, body contouring and waxing in one place. Our team is here to help you feel comfortable, cared for and confident. Whether you want a relaxing facial or a quick wax before a special day, book your visit online and we'll look forward to seeing you.</p>
+      </div>
+    </section>
+    <h2>Our Services</h2>
+    <ul class="groups" id="featured"></ul>
+    <p><a class="btn" href="booking.html">Book Now</a></p>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script>
+    $("featured").innerHTML = getCatalog().groups.map(g =>
+      '<li><a href="services.html#' + g.id + '">' + esc(g.name) + "</a></li>").join("");
+    window.addEventListener("storage", () => location.reload());
+  </script>
+</body>
+</html>

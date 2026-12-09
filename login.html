@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a><a class="push" href="login.html">Login</a>
+  </nav></header>
+  <main>
+    <section class="narrow login">
+      <h1>Log in</h1>
+      <p class="box hide" id="why">Please log in to book or see your bookings.</p>
+      <form id="loginForm" novalidate>
+        <label for="user">Username</label><input id="user" autocomplete="username" required>
+        <label for="pass">Password</label><input type="password" id="pass" autocomplete="current-password" required>
+        <p class="error" id="loginError" role="alert"></p>
+        <button class="btn">Log in</button>
+      </form>
+      <p class="switch">New customer? <a id="toRegister" href="register.html">Create an account</a></p>    </section>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script>
+    const next = safeNext(new URLSearchParams(location.search).get("next"));
+    const already = currentUser();
+    if (already) location.replace(destination(next, already));
+    if (next) {
+      $("why").classList.remove("hide");
+      $("toRegister").href = "register.html?next=" + encodeURIComponent(next);
+    }
+    $("loginForm").onsubmit = e => {
+      e.preventDefault();
+      const u = logIn($("user").value, $("pass").value);
+      if (!$("user").value.trim() || !$("pass").value) { $("loginError").textContent = "Enter your username and password."; toast("Enter your username and password.", "error"); return; }
+      if (!u) { $("loginError").textContent = "Wrong username or password."; toast("Wrong username or password.", "error"); $("pass").value = ""; $("pass").focus(); return; }
+      toastNext("Welcome back, " + u.name + "!");
+      location.replace(destination(next, u));
+    };
+  </script>
+</body>
+</html>

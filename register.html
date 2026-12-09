@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a><a class="push" href="login.html">Login</a>
+  </nav></header>
+  <main>
+    <section class="narrow login">
+      <h1>Create an account</h1>
+      <p>Register once, then book without filling in your details every time.</p>
+      <form id="regForm" novalidate>
+        <label for="rUser">Username *</label>
+        <input id="rUser" maxlength="20" autocomplete="username" aria-describedby="rUserHelp">
+        <p class="small" id="rUserHelp">3 to 20 letters, numbers or _. You use it to log in and it cannot be changed later.</p>
+        <label for="rName">Display name *</label><input id="rName" maxlength="40" autocomplete="name">
+        <label for="rPhone">Phone (WhatsApp) *</label><input type="tel" id="rPhone" placeholder="012-345 6789" autocomplete="tel">
+        <label for="rEmail">Email (optional)</label><input type="email" id="rEmail" autocomplete="email">
+        <label for="rNotes">Notes: allergies, skin concerns (optional)</label><textarea id="rNotes" maxlength="300" rows="3"></textarea>
+        <label for="rPass">Password * (at least 8 characters)</label><input type="password" id="rPass" autocomplete="new-password">
+        <label for="rPass2">Confirm password *</label><input type="password" id="rPass2" autocomplete="new-password">
+        <label><input type="checkbox" id="rAgree">I agree to the use of my details for my bookings.</label>
+        <p class="error" id="regError" role="alert"></p>
+        <button class="btn">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <a id="toLogin" href="login.html">Log in</a></p>
+    </section>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script>
+    const next = safeNext(new URLSearchParams(location.search).get("next"));
+    const already = currentUser();
+    if (already) location.replace(destination(next, already));
+    if (next) $("toLogin").href = "login.html?next=" + encodeURIComponent(next);
+
+    $("regForm").onsubmit = e => {
+      e.preventDefault();
+      const fail = m => { $("regError").textContent = m; toast(m, "error"); };
+      const username = $("rUser").value.trim(), name = $("rName").value.trim(), phone = $("rPhone").value.trim();
+      const email = $("rEmail").value.trim(), pass = $("rPass").value, pass2 = $("rPass2").value;
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return fail("Username must be 3 to 20 letters, numbers or _.");
+      if (name.length < 2) return fail("Display name must be at least 2 characters.");
+      if (!/^[\d\s+-]+$/.test(phone) || !/^01\d{8,9}$/.test(digits(phone))) return fail("Enter a Malaysian mobile number, such as 012-345 6789.");
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Check the email address.");
+      if (pass.length < 8) return fail("Password must be at least 8 characters.");
+      if (pass !== pass2) return fail("Password and confirmation do not match.");
+      if (!$("rAgree").checked) return fail("Tick the box to continue.");
+      const r = registerCustomer({ username, name, phone: digits(phone), email, notes: $("rNotes").value.trim(), password: pass });
+      if (r.error) return fail(r.error);
+      toastNext("Account created. Welcome, " + r.user.name + "!");
+      location.replace(destination(next, r.user));
+    };
+  </script>
+</body>
+</html>

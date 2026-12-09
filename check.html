@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Booking | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("customer");</script>
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>My bookings</h1>
+    <div class="tabs" id="filter">
+      <button type="button" class="tab active" data-f="">All</button>
+      <button type="button" class="tab" data-f="Pending">Pending</button>
+      <button type="button" class="tab" data-f="Confirmed">Confirmed</button>
+      <button type="button" class="tab" data-f="Declined">Declined</button>
+    </div>
+    <div class="narrow" id="result" role="status"></div>
+    <p><a class="btn" href="booking.html">Book another</a></p>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script>
+    let show = "";
+    function drawMine() {
+      const me = currentUser();
+      if (!me) return;
+      const mine = getBookings().filter(b => b.user === me.username)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
+      const list = mine.filter(b => !show || b.status === show);
+      $("result").innerHTML = list.length ? list.map(bookingCard).join("")
+        : '<p class="box">' + (mine.length ? "No " + show.toLowerCase() + " bookings." : "You have not made any bookings yet.") + "</p>";
+    }
+    $("filter").onclick = e => {
+      if (e.target.dataset.f === undefined) return;
+      show = e.target.dataset.f;
+      document.querySelectorAll("#filter .tab").forEach(t => t.classList.toggle("active", t === e.target));
+      drawMine();
+      const n = $("result").querySelectorAll(".box .badge").length;
+      toast("Showing " + n + " " + (show ? show.toLowerCase() + " " : "") + "booking" + (n === 1 ? "" : "s") + ".", "info");
+    };
+    drawMine();
+    // Tell the customer when the shop updates one of their bookings while this page is open.
+    let known = {};
+    const snapshot = () => { const me = currentUser(); known = {}; getBookings().filter(b => me && b.user === me.username).forEach(b => { known[b.ref] = b.status; }); };
+    snapshot();
+    window.addEventListener("storage", e => {
+      if (e.key !== "zq_bookings") return;
+      const me = currentUser();
+      getBookings().filter(b => me && b.user === me.username && known[b.ref] && known[b.ref] !== b.status)
+        .forEach(b => toast("Booking " + b.ref + " is now " + b.status.toLowerCase() + ".", b.status === "Declined" ? "error" : "success"));
+      snapshot(); drawMine();
+    });
+  </script>
+</body>
+</html>
