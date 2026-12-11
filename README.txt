@@ -1,7 +1,7 @@
 ZARAQISH PROTOTYPE (HTML, CSS, JavaScript)
 
-Run: copy this "zaraqish" folder into C:\xampp\htdocs\, start Apache,
-open http://localhost/zaraqish/   (double-clicking index.html may also work)
+Run: copy this "zaraqish-beauty" folder into C:\xampp\htdocs\, start Apache,
+open http://localhost/zaraqish-beauty/   (double-clicking index.html may also work)
 
 !! THE LOGIN IS NOT SECURE - LOCAL PROTOTYPE ONLY !!
 - Accounts and passwords are stored as plain text in this browser's localStorage.
