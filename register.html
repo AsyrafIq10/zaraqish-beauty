@@ -18,18 +18,19 @@
       <h1>Create an account</h1>
       <p>Register once, then book without filling in your details every time.</p>
       <form id="regForm" novalidate>
-        <label for="rUser">Username *</label>
-        <input id="rUser" maxlength="20" autocomplete="username" aria-describedby="rUserHelp">
-        <p class="small" id="rUserHelp">3 to 20 letters, numbers or _. You use it to log in and it cannot be changed later.</p>
-        <label for="rName">Display name *</label><input id="rName" maxlength="40" autocomplete="name">
+        <label for="rName">Full name *</label><input id="rName" maxlength="100" autocomplete="name">
+        <label for="rEmail">Email *</label>
+        <input type="email" id="rEmail" maxlength="150" autocomplete="email" aria-describedby="rEmailHelp">
+        <p class="small" id="rEmailHelp">You use it to log in.</p>
         <label for="rPhone">Phone (WhatsApp) *</label><input type="tel" id="rPhone" placeholder="012-345 6789" autocomplete="tel">
-        <label for="rEmail">Email (optional)</label><input type="email" id="rEmail" autocomplete="email">
         <label for="rNotes">Notes: allergies, skin concerns (optional)</label><textarea id="rNotes" maxlength="300" rows="3"></textarea>
-        <label for="rPass">Password * (at least 8 characters)</label><input type="password" id="rPass" autocomplete="new-password">
+        <label for="rPass">Password *</label>
+        <input type="password" id="rPass" autocomplete="new-password" aria-describedby="rPassHelp">
+        <p class="small" id="rPassHelp">6 to 8 characters, with at least 1 uppercase letter, 1 number and 1 special character (such as ! @ # $). No spaces.</p>
         <label for="rPass2">Confirm password *</label><input type="password" id="rPass2" autocomplete="new-password">
         <label><input type="checkbox" id="rAgree">I agree to the use of my details for my bookings.</label>
         <p class="error" id="regError" role="alert"></p>
-        <button class="btn">Create account</button>
+        <button class="btn" id="regBtn">Create account</button>
       </form>
       <p class="switch">Already have an account? <a id="toLogin" href="login.html">Log in</a></p>
     </section>
@@ -37,23 +38,20 @@
   <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
   <script>
     const next = safeNext(new URLSearchParams(location.search).get("next"));
-    const already = currentUser();
-    if (already) location.replace(destination(next, already));
+    SERVER_CHECK.then(u => { if (u) location.replace(destination(next, u)); });
     if (next) $("toLogin").href = "login.html?next=" + encodeURIComponent(next);
 
-    $("regForm").onsubmit = e => {
+    $("regForm").onsubmit = async e => {
       e.preventDefault();
       const fail = m => { $("regError").textContent = m; toast(m, "error"); };
-      const username = $("rUser").value.trim(), name = $("rName").value.trim(), phone = $("rPhone").value.trim();
-      const email = $("rEmail").value.trim(), pass = $("rPass").value, pass2 = $("rPass2").value;
-      if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return fail("Username must be 3 to 20 letters, numbers or _.");
-      if (name.length < 2) return fail("Display name must be at least 2 characters.");
-      if (!/^[\d\s+-]+$/.test(phone) || !/^01\d{8,9}$/.test(digits(phone))) return fail("Enter a Malaysian mobile number, such as 012-345 6789.");
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Check the email address.");
-      if (pass.length < 8) return fail("Password must be at least 8 characters.");
-      if (pass !== pass2) return fail("Password and confirmation do not match.");
-      if (!$("rAgree").checked) return fail("Tick the box to continue.");
-      const r = registerCustomer({ username, name, phone: digits(phone), email, notes: $("rNotes").value.trim(), password: pass });
+      const data = { name: $("rName").value, email: $("rEmail").value, phone: $("rPhone").value,
+        notes: $("rNotes").value, password: $("rPass").value, agree: $("rAgree").checked };
+      const error = validateRegistration(data) ||
+        (data.password !== $("rPass2").value ? "Password and confirmation do not match." : "");
+      if (error) return fail(error);
+      $("regBtn").disabled = true;
+      const r = await registerCustomer(data);
+      $("regBtn").disabled = false;
       if (r.error) return fail(r.error);
       toastNext("Account created. Welcome, " + r.user.name + "!");
       location.replace(destination(next, r.user));

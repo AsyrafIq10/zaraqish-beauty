@@ -5,5 +5,6 @@ try {
     $conn->set_charset("utf8mb4");
 } catch (mysqli_sql_exception $e) {
     error_log($e->getMessage());
+    http_response_code(503);
     die("Database connection failed.");
 }

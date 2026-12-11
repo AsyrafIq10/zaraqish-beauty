@@ -18,29 +18,31 @@
       <h1>Log in</h1>
       <p class="box hide" id="why">Please log in to book or see your bookings.</p>
       <form id="loginForm" novalidate>
-        <label for="user">Username</label><input id="user" autocomplete="username" required>
+        <label for="user">Email</label><input type="email" id="user" maxlength="150" autocomplete="username" required>
         <label for="pass">Password</label><input type="password" id="pass" autocomplete="current-password" required>
         <p class="error" id="loginError" role="alert"></p>
-        <button class="btn">Log in</button>
+        <button class="btn" id="loginBtn">Log in</button>
       </form>
       <p class="switch">New customer? <a id="toRegister" href="register.html">Create an account</a></p>    </section>
   </main>
   <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
   <script>
     const next = safeNext(new URLSearchParams(location.search).get("next"));
-    const already = currentUser();
-    if (already) location.replace(destination(next, already));
+    SERVER_CHECK.then(u => { if (u) location.replace(destination(next, u)); });
     if (next) {
       $("why").classList.remove("hide");
       $("toRegister").href = "register.html?next=" + encodeURIComponent(next);
     }
-    $("loginForm").onsubmit = e => {
+    const fail = m => { $("loginError").textContent = m; toast(m, "error"); };
+    $("loginForm").onsubmit = async e => {
       e.preventDefault();
-      const u = logIn($("user").value, $("pass").value);
-      if (!$("user").value.trim() || !$("pass").value) { $("loginError").textContent = "Enter your username and password."; toast("Enter your username and password.", "error"); return; }
-      if (!u) { $("loginError").textContent = "Wrong username or password."; toast("Wrong username or password.", "error"); $("pass").value = ""; $("pass").focus(); return; }
-      toastNext("Welcome back, " + u.name + "!");
-      location.replace(destination(next, u));
+      if (!$("user").value.trim() || !$("pass").value) return fail("Enter your email and password.");
+      $("loginBtn").disabled = true;
+      const r = await logIn($("user").value, $("pass").value);
+      $("loginBtn").disabled = false;
+      if (r.error) { fail(r.error); $("pass").value = ""; $("pass").focus(); return; }
+      toastNext("Welcome back, " + r.user.name + "!");
+      location.replace(destination(next, r.user));
     };
   </script>
 </body>
