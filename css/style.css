@@ -1,177 +1,1496 @@
-:root{--green:#0F2E1D;--green2:#1B4A30;--gold:#C9A24B;--cream:#FAF7EF;--ink:#1E2420;--muted:#6B716C;--red:#A33A2B}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.5}
-h1,h2,h3{font-family:Georgia,'Times New Roman',serif;color:var(--green);line-height:1.25}
-h1{margin-bottom:12px}h2{margin:8px 0 14px}
-.proto{background:var(--gold);color:var(--green);text-align:center;font-size:.8rem;padding:4px 8px;font-weight:600}
-header{background:var(--green);border-bottom:3px solid var(--gold)}
-nav{max-width:1000px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:10px 16px}
-nav img{width:48px;height:48px;border-radius:50%}
-nav a{color:var(--cream);text-decoration:none}
-nav a:hover{color:var(--gold)}
-nav .brand{margin-right:auto;display:flex;align-items:center;gap:10px;font-family:Georgia,serif;color:var(--gold);letter-spacing:3px}
-main{max-width:1000px;margin:auto;padding:24px 16px;min-height:70vh}
-footer{background:var(--green);color:var(--cream);text-align:center;padding:20px;font-size:.9rem}
-.hero{background:var(--green);color:var(--cream);text-align:center;padding:32px 16px;border-radius:12px;border:2px solid var(--gold)}
-.hero img{width:220px;max-width:70%;border-radius:50%}
-.hero h1{color:var(--gold)}
-.btn{display:inline-block;background:var(--green);color:var(--cream);border:1px solid var(--gold);border-radius:6px;padding:9px 18px;font-size:.95rem;cursor:pointer;text-decoration:none}
-.btn:hover{background:var(--green2)}
-.btn.gold{background:var(--gold);color:var(--green);font-weight:700}
-.btn.light{background:#fff;color:var(--green)}
-.btn.danger{background:var(--red);border-color:var(--red)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
-.card{background:#fff;border:1px solid #E6DEC8;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.card.selected{border:2px solid var(--gold);background:#FFFBEF}
-.card .btn{margin-top:auto;text-align:center}
-.old{text-decoration:line-through;color:var(--muted);margin-right:8px}
-.price{color:#8A6A1C;font-weight:700;font-size:1.15rem}
-.small{font-size:.85rem;color:var(--muted)}
-.tabs,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.tab{background:#fff;border:1px solid var(--green);color:var(--green);border-radius:20px;padding:6px 14px;cursor:pointer}
-.tab.active{background:var(--green);color:var(--gold)}
-.tab:disabled{opacity:.35;cursor:not-allowed}
-.steps{display:flex;gap:4px;margin-bottom:18px;list-style:none}
-.steps li{flex:1;text-align:center;font-size:.75rem;padding:6px 2px;border-bottom:4px solid #DDD5BF;color:var(--muted)}
-.steps li.on{border-color:var(--gold);color:var(--green);font-weight:700}
-label{display:block;font-weight:600;margin-top:12px}
-input,select,textarea{width:100%;padding:9px;border:1px solid #C9C2AC;border-radius:6px;font:inherit;background:#fff;margin-top:4px}
-input[type=checkbox],input[type=radio]{width:auto;margin-right:6px}
-.narrow{max-width:520px}
-.error{color:var(--red);font-weight:600;margin-top:10px;min-height:1.2em}
-.box{background:#fff;border:1px solid #E6DEC8;border-left:5px solid var(--gold);border-radius:8px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
-.badge{display:inline-block;border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:700}
-.Pending{background:#FFEFC2;color:#6E5200}.Confirmed{background:#D5EEDB;color:#14542A}.Declined{background:#F6D7D2;color:#7C241A}
-table{width:100%;border-collapse:collapse;background:#fff}
-th,td{padding:8px;border-bottom:1px solid #E6DEC8;text-align:left}
-td input{max-width:110px}
-.alert{background:var(--gold);color:var(--green);padding:12px;border-radius:8px;font-weight:700;margin-bottom:12px}
-.receipt{max-width:100%;max-height:320px;margin-top:8px;border:1px solid #ccc}
-.hide{display:none}
-nav .brand{margin-right:12px}
-nav .push{margin-left:auto;display:flex;align-items:center;gap:6px}
-.user-menu{position:relative}
-.user-btn{display:flex;align-items:center;gap:6px;background:none;border:1px solid transparent;border-radius:20px;color:var(--gold);font:inherit;font-weight:700;cursor:pointer;padding:4px 10px}
-.user-btn:hover,.user-btn[aria-expanded=true]{border-color:var(--gold)}
-.user-btn .caret{fill:currentColor}
-.user-drop{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;background:#fff;border:1px solid #E6DEC8;border-top:3px solid var(--gold);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;z-index:20;display:flex;flex-direction:column}
-.user-drop.hide{display:none}
-.user-drop a,.user-drop button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:9px 12px;color:var(--green);font:inherit;cursor:pointer;text-decoration:none}
-.user-drop a:hover,.user-drop button:hover,.user-drop a:focus,.user-drop button:focus{background:#FFF6DD;color:var(--green)}
-nav a[aria-current]{color:var(--gold);text-decoration:underline;text-underline-offset:6px}
-.linkish{background:none;border:0;color:var(--cream);font:inherit;cursor:pointer;padding:0}
-.linkish:hover{color:var(--gold)}
-.ok{color:#14542A}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.two .box{margin:0}
-.welcome{background:var(--green);color:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:24px;margin-bottom:20px}
-.welcome h1{color:var(--gold)}
-.welcome p{margin-top:6px}
-.login form{margin-top:8px}.login .btn{margin-top:6px}
-.switch{margin-top:18px;padding-top:14px;border-top:1px solid #E6DEC8}
-.switch a{color:var(--green);font-weight:700}
-.mini{padding:6px 0;border-bottom:1px solid #EFE8D6}
-.stats .card h2{margin:4px 0 0;font-size:1.35rem;overflow-wrap:anywhere}
-.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.table-wrap{overflow-x:auto;margin-top:16px;border:1px solid #E6DEC8;border-radius:8px}
-.table-wrap table{min-width:760px;font-size:.92rem}
-th{background:var(--green);color:var(--cream);font-weight:600;white-space:nowrap}
-.num{text-align:right;white-space:nowrap}
-.table-wrap #usersTable{min-width:600px}
-/* Services: spa menu (different from the Book page cards) */
-.menu-hero{background:var(--green);color:var(--cream);border:2px solid var(--gold);border-radius:12px;padding:28px 24px}
-.menu-hero h1{color:var(--gold);margin-bottom:6px}
-.eyebrow{text-transform:uppercase;letter-spacing:3px;font-size:.75rem;color:var(--gold);margin-bottom:4px}
-.menu-tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:18px}
-.search{flex:1 1 260px;position:relative;margin:0;font-weight:400}
-.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--muted);pointer-events:none}
-.search input{margin:0;padding:10px 14px 10px 40px;border-radius:24px;border-color:var(--gold)}
-.toggle{display:flex;align-items:center;gap:4px;margin:0;color:var(--cream);cursor:pointer;white-space:nowrap}
-.toggle input{width:18px;height:18px;accent-color:var(--gold)}
-.jump{position:sticky;top:0;z-index:10;background:var(--cream);display:flex;gap:8px;overflow-x:auto;padding:12px 2px;margin-top:8px;border-bottom:1px solid #E6DEC8;scrollbar-width:thin}
-.jump a{white-space:nowrap;padding:6px 14px;border-radius:20px;border:1px solid var(--green);color:var(--green);background:#fff;text-decoration:none;font-size:.92rem}
-.jump a:hover{border-color:var(--gold)}
-.jump a.active{background:var(--green);color:var(--gold);border-color:var(--green)}
-.menu-count{margin-top:10px}
-.menu-sec{margin:20px 0 10px;scroll-margin-top:72px}
-.menu-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border-bottom:2px solid var(--gold);padding-bottom:6px}
-.menu-head h2{margin:0;text-transform:uppercase;letter-spacing:2px;font-size:1.2rem}
-.menu-head span{color:var(--muted);font-size:.9rem}
-.menu-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
-.menu-item{padding:14px 0 12px;border-bottom:1px dashed #DDD3BA}
-.mi-top{display:flex;align-items:baseline;gap:8px}
-.mi-name{font-family:Georgia,'Times New Roman',serif;font-size:1.08rem;font-weight:700;color:var(--green)}
-.mi-dots{flex:1;min-width:14px;border-bottom:2px dotted #CDBE95;transform:translateY(-5px)}
-.mi-price{white-space:nowrap}
-.mi-price s{color:var(--muted);font-size:.88rem;margin-right:2px}
-.mi-price b{color:#8A6A1C;font-size:1.12rem}
-.mi-bottom{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;font-size:.88rem;color:var(--muted)}
-.mi-time{display:inline-flex;align-items:center;gap:4px}
-.mi-time svg{width:15px;height:15px;fill:currentColor}
-.tag{background:var(--gold);color:var(--green);font-size:.7rem;font-weight:800;letter-spacing:.4px;border-radius:10px;padding:2px 8px;white-space:nowrap}
-.mi-bottom .btn{margin-left:auto;padding:5px 18px;font-size:.85rem}
-.mi-note{margin-left:auto;font-style:italic}
-.mi-note+.btn{margin-left:0}
-.menu-item.off .mi-name,.menu-item.off .mi-price{opacity:.5}
-.menu-empty{text-align:center}.menu-empty .btn{margin-top:8px}
-@media(max-width:700px){.menu-list{grid-template-columns:1fr}.menu-hero{padding:22px 16px}}
-.toasts{position:fixed;right:20px;bottom:20px;z-index:100;display:flex;flex-direction:column;gap:10px;width:min(380px,calc(100vw - 32px));pointer-events:none}
-.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;background:var(--green);color:var(--cream);border-left:5px solid var(--gold);border-radius:8px;padding:12px 12px 12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);animation:toastIn .25s ease-out;transition:opacity .25s,transform .25s}
-.toast svg{width:20px;height:20px;flex:none;fill:var(--gold);margin-top:1px}
-.toast span{flex:1;line-height:1.4}
-.toast button{background:none;border:0;color:var(--cream);font-size:1.3rem;line-height:1;cursor:pointer;padding:0 4px;opacity:.75}
-.toast button:hover{opacity:1}
-.toast.error{background:#7C241A;border-left-color:#F6D7D2}.toast.error svg{fill:#F6D7D2}
-.toast.info{background:#fff;color:var(--green);border:1px solid #E6DEC8;border-left:5px solid var(--gold)}.toast.info button{color:var(--green)}.toast.info svg{fill:#8A6A1C}
-.toast.out{opacity:0;transform:translateY(8px)}
-@keyframes toastIn{from{transform:translateY(12px)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){.toast{animation:none;transition:none}}
-@media(max-width:600px){.toasts{left:16px;right:16px;bottom:16px;width:auto}}
-.row.tight{margin:0;flex-wrap:nowrap}.row.tight .btn{padding:5px 12px;font-size:.85rem}
-.role-admin{background:var(--green);color:var(--gold)}.role-customer{background:#EFE8D6;color:var(--green)}
-/* Admin area: sidebar layout, separate from the customer header */
-.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-.sidebar{background:var(--green);border-right:3px solid var(--gold);padding:20px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh}
-.sidebar .brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-family:Georgia,serif;letter-spacing:3px;padding:0 6px}
-.sidebar .brand img{width:44px;height:44px;border-radius:50%}
-.side-nav{display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;margin:0;padding:0;max-width:none}
-.side{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--cream);text-align:left;padding:10px 12px;border-radius:8px;font:inherit;cursor:pointer}
-.side svg{width:18px;height:18px;fill:currentColor;flex:none}
-.side:hover{background:var(--green2)}
-.side.active{background:var(--gold);color:var(--green);font-weight:700}
-.count{margin-left:auto;background:var(--gold);color:var(--green);border-radius:10px;padding:0 8px;font-size:.8rem;font-weight:700}
-.side.active .count{background:var(--green);color:var(--gold)}
-.side-foot{margin-top:auto;border-top:1px solid rgba(201,162,75,.45);padding-top:12px;display:flex;flex-direction:column;gap:6px}
-.side-foot .small{color:#CFC9B8;padding:0 12px}
-.admin-main{padding:28px 24px;max-width:1100px;width:100%;min-width:0;margin:0;min-height:0}
-.about{display:grid;grid-template-columns:400px 1fr;gap:32px;align-items:center;margin:28px 0}
-.about img{width:100%;height:400px;object-fit:cover;border-radius:12px;border:2px solid var(--gold)}
-.about h2{font-size:2rem;margin-bottom:12px}
-.about p{font-size:1.25rem;line-height:1.7}
-.groups{list-style:none;margin-bottom:16px}
-.groups li{border-bottom:1px solid #E6DEC8;padding:10px 0;font-size:1.1rem}
-.groups a{color:var(--green);text-decoration:none}
-.qr{display:block;width:260px;max-width:100%;margin:6px 0}
-.svc{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #E6DEC8;padding:8px 0}
-label.inline{margin:0;font-weight:400}
-@media(max-width:600px){nav{gap:10px;font-size:.9rem}nav .brand{width:100%}.about{grid-template-columns:1fr}.about img{height:auto;max-height:260px}.about p{font-size:1.1rem}.steps li{font-size:.65rem}.two,.filters{grid-template-columns:1fr}}
-@media(max-width:760px){
-  .admin-layout{grid-template-columns:minmax(0,1fr)}
-  .sidebar{min-width:0}
-  .sidebar{position:sticky;height:auto;z-index:5;padding:10px 12px;gap:8px;border-right:0;border-bottom:3px solid var(--gold);flex-direction:row;flex-wrap:wrap;align-items:center}
-  .sidebar .brand img{width:36px;height:36px}
-  .side-nav{order:3;width:100%;flex-direction:row;overflow-x:auto}
-  .side{width:auto;white-space:nowrap;padding:8px 10px}
-  .side-foot{margin:0 0 0 auto;border:0;padding:0;flex-direction:row;align-items:center}
-  .side-foot .small{display:none}
-  .admin-main{padding:20px 16px}
+/* ==========================================================================
+   ZARAQISH BEAUTY SPA - MAIN STYLESHEET
+   One stylesheet for every page (customer site and admin area).
+
+   CONTENTS (in the order they appear below)
+    1. Colour palette (variables)
+    2. Base: reset, page text, headings
+    3. Site header and navigation bar
+    4. Page layout: main content area and footer
+    5. Home page hero banner
+    6. Buttons
+    7. Cards and price text
+    8. Tabs, rows and the booking step bar
+    9. Forms: labels and input boxes
+   10. Message boxes, status badges and tables
+   11. Header: profile dropdown menu (logged-in customer)
+   12. Small helpers: success text, two-column layout, login page
+   13. Admin: dashboard cards, report filters and tables
+   14. Services page: spa menu
+   15. Pop-up notifications (toasts)
+   16. Admin: user table badges
+   17. Admin: sidebar layout
+   18. Home page: About Us and service list
+   19. Booking deposit QR code and admin service rows
+   20. Responsive: small phones (600px and below)
+   21. Responsive: admin on tablets and phones (760px and below)
+   22. Print: report printing / Save as PDF
+
+   NOTE: CSS rules lower in the file win over rules higher up when they
+   target the same thing, so the order of rules matters. Don't move rules
+   around unless you know which ones they override.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. COLOUR PALETTE
+   Change a colour here and it changes everywhere it is used, through
+   var(--name).
+   ========================================================================== */
+:root {
+  --green: #0F2E1D;   /* main dark green: header, footer, buttons */
+  --green2: #1B4A30;  /* lighter green: button hover */
+  --gold: #C9A24B;    /* gold accent: borders, highlights, active items */
+  --cream: #FAF7EF;   /* page background and text on dark green */
+  --ink: #1E2420;     /* normal body text */
+  --muted: #6B716C;   /* grey text for small notes */
+  --red: #A33A2B;     /* errors and Delete / Decline buttons */
 }
-@media print{
-  body{background:#fff}
-  .no-print,.admin-main>section:not(#reportsView){display:none!important}
-  .admin-layout{display:block}.admin-main{padding:0;max-width:none}
-  .stats{grid-template-columns:repeat(3,1fr);gap:8px}.stats .card{padding:8px;break-inside:avoid}
-  .table-wrap{overflow:visible;border:0}.table-wrap table{min-width:0;font-size:9pt}
-  th{background:#eee;color:#000}tr{break-inside:avoid}
+
+
+/* ==========================================================================
+   2. BASE
+   ========================================================================== */
+
+/* Reset: widths include padding and border, and browser default spacing is removed */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Whole page: font, cream background, dark text */
+body {
+  font-family: system-ui, Segoe UI, Arial, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* Headings use a serif font in dark green */
+h1, h2, h3 {
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--green);
+  line-height: 1.25;
+}
+
+/* Space under page titles and around section titles */
+h1 {
+  margin-bottom: 12px;
+}
+h2 {
+  margin: 8px 0 14px;
+}
+
+/* Gold "prototype" strip (not used on any page at the moment) */
+.proto {
+  background: var(--gold);
+  color: var(--green);
+  text-align: center;
+  font-size: .8rem;
+  padding: 4px 8px;
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   3. SITE HEADER AND NAVIGATION BAR (customer pages)
+   ========================================================================== */
+
+/* Dark green header bar with a gold line under it */
+header {
+  background: var(--green);
+  border-bottom: 3px solid var(--gold);
+}
+
+/* The row of links inside the header: centred, max 1000px wide, wraps on small screens */
+nav {
+  max-width: 1000px;
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+}
+
+/* Round logo in the header */
+nav img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+/* Header links: cream text, no underline */
+nav a {
+  color: var(--cream);
+  text-decoration: none;
+}
+
+/* Header links turn gold when hovered */
+nav a:hover {
+  color: var(--gold);
+}
+
+/* "ZARAQISH" logo and name on the left of the header */
+nav .brand {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Georgia, serif;
+  color: var(--gold);
+  letter-spacing: 3px;
+}
+
+
+/* ==========================================================================
+   4. PAGE LAYOUT: MAIN CONTENT AND FOOTER
+   ========================================================================== */
+
+/* Main content area: centred, max 1000px wide */
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 24px 16px;
+  min-height: 70vh;
+}
+
+/* Dark green footer with opening hours */
+footer {
+  background: var(--green);
+  color: var(--cream);
+  text-align: center;
+  padding: 20px;
+  font-size: .9rem;
+}
+
+
+/* ==========================================================================
+   5. HOME PAGE HERO BANNER (big green box with the logo and Book Now)
+   ========================================================================== */
+
+/* The green banner with a gold border */
+.hero {
+  background: var(--green);
+  color: var(--cream);
+  text-align: center;
+  padding: 32px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+}
+
+/* Big round logo in the banner */
+.hero img {
+  width: 220px;
+  max-width: 70%;
+  border-radius: 50%;
+}
+
+/* Banner title in gold */
+.hero h1 {
+  color: var(--gold);
+}
+
+
+/* ==========================================================================
+   6. BUTTONS
+   Use class="btn", and add gold, light or danger for the other styles.
+   ========================================================================== */
+
+/* Standard button: dark green with a gold border */
+.btn {
+  display: inline-block;
+  background: var(--green);
+  color: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 9px 18px;
+  font-size: .95rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Button gets a lighter green when hovered */
+.btn:hover {
+  background: var(--green2);
+}
+
+/* Gold button (e.g. Book Now on the home page) */
+.btn.gold {
+  background: var(--gold);
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* White button (e.g. Back, Cancel, Clear filter) */
+.btn.light {
+  background: #fff;
+  color: var(--green);
+}
+
+/* Red button for Delete and Decline */
+.btn.danger {
+  background: var(--red);
+  border-color: var(--red);
+}
+
+/* Faded button that can't be clicked */
+.btn:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================================
+   7. CARDS AND PRICE TEXT (Book page service cards, dashboard cards)
+   ========================================================================== */
+
+/* Grid of cards: as many 220px-wide columns as fit on the screen */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+/* One white card */
+.card {
+  background: #fff;
+  border: 1px solid #E6DEC8;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The service card the customer has chosen: gold border, pale yellow */
+.card.selected {
+  border: 2px solid var(--gold);
+  background: #FFFBEF;
+}
+
+/* Keeps the card's button at the bottom of the card */
+.card .btn {
+  margin-top: auto;
+  text-align: center;
+}
+
+/* Old price, crossed out (before a promotion) */
+.old {
+  text-decoration: line-through;
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+/* Current price, in bold dark gold */
+.price {
+  color: #8A6A1C;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+/* Small grey text for notes and extra information */
+.small {
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+
+/* ==========================================================================
+   8. TABS, ROWS AND THE BOOKING STEP BAR
+   ========================================================================== */
+
+/* A row of tabs, buttons or filters that wraps onto a new line when there isn't room */
+.tabs, .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+/* One rounded tab (categories, time slots, My Booking filters) */
+.tab {
+  background: #fff;
+  border: 1px solid var(--green);
+  color: var(--green);
+  border-radius: 20px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+/* The selected tab: green with gold text */
+.tab.active {
+  background: var(--green);
+  color: var(--gold);
+}
+
+/* A tab that can't be clicked (e.g. a full time slot) */
+.tab:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+/* Booking step bar: Service, Date & time, Details, Review, Deposit */
+.steps {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 18px;
+  list-style: none;
+}
+
+/* One step in the bar, with a grey line under it */
+.steps li {
+  flex: 1;
+  text-align: center;
+  font-size: .75rem;
+  padding: 6px 2px;
+  border-bottom: 4px solid #DDD5BF;
+  color: var(--muted);
+}
+
+/* Steps already reached: gold line and bold text */
+.steps li.on {
+  border-color: var(--gold);
+  color: var(--green);
+  font-weight: 700;
+}
+
+
+/* ==========================================================================
+   9. FORMS: LABELS AND INPUT BOXES
+   ========================================================================== */
+
+/* Field labels: bold, on their own line above the box */
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+/* Text boxes, drop-downs and text areas: full width with a rounded border */
+input, select, textarea {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #C9C2AC;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+  margin-top: 4px;
+}
+
+/* Tick boxes and radio buttons keep their normal small size */
+input[type=checkbox], input[type=radio] {
+  width: auto;
+  margin-right: 6px;
+}
+
+/* Narrow column for forms (max 520px wide) */
+.narrow {
+  max-width: 520px;
+}
+
+/* Red error message under a form */
+.error {
+  color: var(--red);
+  font-weight: 600;
+  margin-top: 10px;
+  min-height: 1.2em;
+}
+
+
+/* ==========================================================================
+   10. MESSAGE BOXES, STATUS BADGES AND TABLES
+   ========================================================================== */
+
+/* White box with a gold stripe on the left (booking cards, summaries) */
+.box {
+  background: #fff;
+  border: 1px solid #E6DEC8;
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+/* Small rounded label, e.g. a booking status */
+.badge {
+  display: inline-block;
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+/* Status colours: Pending is yellow, Confirmed is green, Declined is red */
+.Pending {
+  background: #FFEFC2;
+  color: #6E5200;
+}
+.Confirmed {
+  background: #D5EEDB;
+  color: #14542A;
+}
+.Declined {
+  background: #F6D7D2;
+  color: #7C241A;
+}
+
+/* Tables: full width, white, with lines between rows */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid #E6DEC8;
+  text-align: left;
+}
+
+/* Keeps input boxes inside table cells from getting too wide */
+td input {
+  max-width: 110px;
+}
+
+/* Gold banner, e.g. "New booking received" in the admin area */
+.alert {
+  background: var(--gold);
+  color: var(--green);
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+/* Deposit receipt image shown to the admin */
+.receipt {
+  max-width: 100%;
+  max-height: 320px;
+  margin-top: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Hides anything with class="hide" (used by the scripts to show and hide parts) */
+.hide {
+  display: none;
+}
+
+/* Header: small gap to the right of the logo (overrides the rule in section 3) */
+nav .brand {
+  margin-right: 12px;
+}
+
+/* Header: pushes Login, or the profile menu, to the far right */
+nav .push {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+/* ==========================================================================
+   11. HEADER: PROFILE DROPDOWN MENU (logged-in customer)
+   The "icon + name" button that opens Profile and Logout.
+   ========================================================================== */
+
+/* Holder for the button and its menu */
+.user-menu {
+  position: relative;
+}
+
+/* The profile button: icon and name in gold */
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  color: var(--gold);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+
+/* Gold outline when hovered or when the menu is open */
+.user-btn:hover, .user-btn[aria-expanded=true] {
+  border-color: var(--gold);
+}
+
+/* The small arrow takes the button's colour */
+.user-btn .caret {
+  fill: currentColor;
+}
+
+/* The white dropdown panel under the button */
+.user-drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 160px;
+  background: #fff;
+  border: 1px solid #E6DEC8;
+  border-top: 3px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  padding: 6px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The dropdown is hidden until the button is clicked */
+.user-drop.hide {
+  display: none;
+}
+
+/* Profile and Logout items in the dropdown */
+.user-drop a, .user-drop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: var(--green);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Pale yellow highlight on the item under the mouse or keyboard focus */
+.user-drop a:hover, .user-drop button:hover, .user-drop a:focus, .user-drop button:focus {
+  background: #FFF6DD;
+  color: var(--green);
+}
+
+/* The header link for the page you are on: gold and underlined */
+nav a[aria-current] {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+/* A button made to look like a header link (e.g. Logout for the admin) */
+.linkish {
+  background: none;
+  border: 0;
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.linkish:hover {
+  color: var(--gold);
+}
+
+
+/* ==========================================================================
+   12. SMALL HELPERS: SUCCESS TEXT, TWO-COLUMN LAYOUT, LOGIN PAGE
+   ========================================================================== */
+
+/* Green success message, e.g. "Details saved." */
+.ok {
+  color: #14542A;
+}
+
+/* Two equal columns side by side (profile forms, dashboard panels) */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.two .box {
+  margin: 0;
+}
+
+/* Green welcome banner (not used on any page at the moment) */
+.welcome {
+  background: var(--green);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.welcome h1 {
+  color: var(--gold);
+}
+.welcome p {
+  margin-top: 6px;
+}
+
+/* Login and register pages: space around the form and its button */
+.login form {
+  margin-top: 8px;
+}
+.login .btn {
+  margin-top: 6px;
+}
+
+/* "New customer? Create an account" line at the bottom of login / register */
+.switch {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #E6DEC8;
+}
+.switch a {
+  color: var(--green);
+  font-weight: 700;
+}
+
+
+/* ==========================================================================
+   13. ADMIN: DASHBOARD CARDS, REPORT FILTERS AND TABLES
+   ========================================================================== */
+
+/* One short line in the dashboard lists (Waiting for you, Today) */
+.mini {
+  padding: 6px 0;
+  border-bottom: 1px solid #EFE8D6;
+}
+
+/* The big number on dashboard and report summary cards */
+.stats .card h2 {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+/* Report filters: From, To and Status side by side */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* Box around wide tables so they scroll sideways instead of breaking the page */
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 16px;
+  border: 1px solid #E6DEC8;
+  border-radius: 8px;
+}
+
+/* Report table: at least 760px wide, so it scrolls on smaller screens */
+.table-wrap table {
+  min-width: 760px;
+  font-size: .92rem;
+}
+
+/* Table header row: dark green with cream text */
+th {
+  background: var(--green);
+  color: var(--cream);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Numbers (prices, counts) line up on the right */
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Users table is narrower, so it only scrolls below 600px */
+.table-wrap #usersTable {
+  min-width: 600px;
+}
+
+
+/* ==========================================================================
+   14. SERVICES PAGE: SPA MENU (different from the Book page cards)
+   ========================================================================== */
+
+/* Green banner at the top with the title, search box and Promotions only */
+.menu-hero {
+  background: var(--green);
+  color: var(--cream);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 28px 24px;
+}
+.menu-hero h1 {
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+/* Small gold capital letters above the title ("TREATMENT MENU") */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: .75rem;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+/* Row holding the search box and the Promotions only switch */
+.menu-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-top: 18px;
+}
+
+/* Search box takes the remaining width (at least 260px) */
+.search {
+  flex: 1 1 260px;
+  position: relative;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Magnifying-glass icon inside the search box, on the left */
+.search svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  fill: var(--muted);
+  pointer-events: none;
+}
+
+/* The search box itself: rounded, with room on the left for the icon */
+.search input {
+  margin: 0;
+  padding: 10px 14px 10px 40px;
+  border-radius: 24px;
+  border-color: var(--gold);
+}
+
+/* "Promotions only" tick box and its text */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--cream);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+}
+
+/* Category bar that sticks to the top while scrolling, and scrolls sideways if needed */
+.jump {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--cream);
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 2px;
+  margin-top: 8px;
+  border-bottom: 1px solid #E6DEC8;
+  scrollbar-width: thin;
+}
+
+/* One category chip in that bar */
+.jump a {
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  background: #fff;
+  text-decoration: none;
+  font-size: .92rem;
+}
+.jump a:hover {
+  border-color: var(--gold);
+}
+
+/* The chip for the section currently on screen */
+.jump a.active {
+  background: var(--green);
+  color: var(--gold);
+  border-color: var(--green);
+}
+
+/* "38 treatments in 5 categories" line */
+.menu-count {
+  margin-top: 10px;
+}
+
+/* One category section; leaves room for the sticky bar when jumping to it */
+.menu-sec {
+  margin: 20px 0 10px;
+  scroll-margin-top: 72px;
+}
+
+/* Category heading row with a gold line under it */
+.menu-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 6px;
+}
+
+/* Category name in capitals */
+.menu-head h2 {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 1.2rem;
+}
+
+/* "13 treatments · from RM49" on the right of the heading */
+.menu-head span {
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* Treatments in two columns */
+.menu-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 40px;
+}
+
+/* One treatment row with a dashed line under it */
+.menu-item {
+  padding: 14px 0 12px;
+  border-bottom: 1px dashed #DDD3BA;
+}
+
+/* Top line of a row: name, dotted line, price */
+.mi-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* Treatment name */
+.mi-name {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* Dotted line between the name and the price, like a printed menu */
+.mi-dots {
+  flex: 1;
+  min-width: 14px;
+  border-bottom: 2px dotted #CDBE95;
+  transform: translateY(-5px);
+}
+
+/* Price: old price crossed out, new price in bold dark gold */
+.mi-price {
+  white-space: nowrap;
+}
+.mi-price s {
+  color: var(--muted);
+  font-size: .88rem;
+  margin-right: 2px;
+}
+.mi-price b {
+  color: #8A6A1C;
+  font-size: 1.12rem;
+}
+
+/* Bottom line of a row: duration, PROMO tag and the Book / Ask button */
+.mi-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 6px;
+  font-size: .88rem;
+  color: var(--muted);
+}
+
+/* Duration with a clock icon */
+.mi-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.mi-time svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+/* Gold "PROMO · Save RM20" tag */
+.tag {
+  background: var(--gold);
+  color: var(--green);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .4px;
+  border-radius: 10px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* Small Book button pushed to the right of the row */
+.mi-bottom .btn {
+  margin-left: auto;
+  padding: 5px 18px;
+  font-size: .85rem;
+}
+
+/* "Consultation needed" / "Currently unavailable" in italics on the right */
+.mi-note {
+  margin-left: auto;
+  font-style: italic;
+}
+
+/* The Ask button sits right after that note */
+.mi-note+.btn {
+  margin-left: 0;
+}
+
+/* Unavailable treatments look faded */
+.menu-item.off .mi-name, .menu-item.off .mi-price {
+  opacity: .5;
+}
+
+/* "No treatments match" message and its Clear search button */
+.menu-empty {
+  text-align: center;
+}
+.menu-empty .btn {
+  margin-top: 8px;
+}
+
+/* RESPONSIVE: 700px and below, the menu becomes one column */
+@media (max-width: 700px) {
+  .menu-list {
+    grid-template-columns: 1fr;
+  }
+  .menu-hero {
+    padding: 22px 16px;
+  }
+}
+
+
+/* ==========================================================================
+   15. POP-UP NOTIFICATIONS (TOASTS)
+   The messages in the bottom-right corner after an action.
+   ========================================================================== */
+
+/* Holder in the bottom-right corner that stacks the messages */
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+/* One message: green success style by default, slides in */
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--green);
+  color: var(--cream);
+  border-left: 5px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 12px 12px 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+  animation: toastIn .25s ease-out;
+  transition: opacity .25s, transform .25s;
+}
+
+/* Icon on the left of the message */
+.toast svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: var(--gold);
+  margin-top: 1px;
+}
+
+/* Message text */
+.toast span {
+  flex: 1;
+  line-height: 1.4;
+}
+
+/* × close button on the right */
+.toast button {
+  background: none;
+  border: 0;
+  color: var(--cream);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: .75;
+}
+.toast button:hover {
+  opacity: 1;
+}
+
+/* Error message: dark red */
+.toast.error {
+  background: #7C241A;
+  border-left-color: #F6D7D2;
+}
+.toast.error svg {
+  fill: #F6D7D2;
+}
+
+/* Information message: white */
+.toast.info {
+  background: #fff;
+  color: var(--green);
+  border: 1px solid #E6DEC8;
+  border-left: 5px solid var(--gold);
+}
+.toast.info button {
+  color: var(--green);
+}
+.toast.info svg {
+  fill: #8A6A1C;
+}
+
+/* Fades out and slides down when closing */
+.toast.out {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* The slide-in movement */
+@keyframes toastIn {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* No movement for people who turned off animations in their device settings */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* RESPONSIVE: 600px and below, messages span the full width */
+@media (max-width: 600px) {
+  .toasts {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+  }
+}
+
+
+/* ==========================================================================
+   16. ADMIN: USER TABLE BADGES AND BUTTONS
+   ========================================================================== */
+
+/* Edit / Delete buttons in a table row: one line, smaller */
+.row.tight {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.row.tight .btn {
+  padding: 5px 12px;
+  font-size: .85rem;
+}
+
+/* Role badges in the Users table: Admin is green and gold, Customer is beige */
+.role-admin {
+  background: var(--green);
+  color: var(--gold);
+}
+.role-customer {
+  background: #EFE8D6;
+  color: var(--green);
+}
+
+
+/* ==========================================================================
+   17. ADMIN: SIDEBAR LAYOUT (separate from the customer header)
+   ========================================================================== */
+
+/* Page split into a 240px sidebar and the content area */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+/* Green sidebar that stays in place while the content scrolls */
+.sidebar {
+  background: var(--green);
+  border-right: 3px solid var(--gold);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+/* Logo and name at the top of the sidebar */
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font-family: Georgia, serif;
+  letter-spacing: 3px;
+  padding: 0 6px;
+}
+.sidebar .brand img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* The list of section links (cancels the header nav style from section 3) */
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+/* One sidebar link: Dashboard, Users, Bookings, Services, Reports */
+.side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: var(--cream);
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Icon in each sidebar link */
+.side svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  flex: none;
+}
+
+/* Lighter green when hovered */
+.side:hover {
+  background: var(--green2);
+}
+
+/* The section you are on: gold background */
+.side.active {
+  background: var(--gold);
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* Pending count bubble next to Bookings */
+.count {
+  margin-left: auto;
+  background: var(--gold);
+  color: var(--green);
+  border-radius: 10px;
+  padding: 0 8px;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+/* Count bubble colours swap when Bookings is the active section */
+.side.active .count {
+  background: var(--green);
+  color: var(--gold);
+}
+
+/* Bottom of the sidebar: "Signed in as" and Logout */
+.side-foot {
+  margin-top: auto;
+  border-top: 1px solid rgba(201,162,75,.45);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.side-foot .small {
+  color: #CFC9B8;
+  padding: 0 12px;
+}
+
+/* Content area next to the sidebar, max 1100px wide */
+.admin-main {
+  padding: 28px 24px;
+  max-width: 1100px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  min-height: 0;
+}
+
+
+/* ==========================================================================
+   18. HOME PAGE: ABOUT US AND SERVICE LIST
+   ========================================================================== */
+
+/* About Us: 400px photo on the left, text on the right */
+.about {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 32px;
+  align-items: center;
+  margin: 28px 0;
+}
+
+/* About Us photo: 400px square, cropped to fit, gold border */
+.about img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid var(--gold);
+}
+
+/* About Us heading and large text */
+.about h2 {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+.about p {
+  font-size: 1.25rem;
+  line-height: 1.7;
+}
+
+/* "Our Services" list of category links */
+.groups {
+  list-style: none;
+  margin-bottom: 16px;
+}
+.groups li {
+  border-bottom: 1px solid #E6DEC8;
+  padding: 10px 0;
+  font-size: 1.1rem;
+}
+.groups a {
+  color: var(--green);
+  text-decoration: none;
+}
+
+
+/* ==========================================================================
+   19. BOOKING DEPOSIT QR CODE AND ADMIN SERVICE ROWS
+   ========================================================================== */
+
+/* DuitNow QR code image on the deposit step */
+.qr {
+  display: block;
+  width: 260px;
+  max-width: 100%;
+  margin: 6px 0;
+}
+
+/* One service row in Admin > Services: details on the left, controls on the right */
+.svc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid #E6DEC8;
+  padding: 8px 0;
+}
+
+/* Promo / Available tick box labels on the same line */
+label.inline {
+  margin: 0;
+  font-weight: 400;
+}
+
+
+/* ==========================================================================
+   20. RESPONSIVE: SMALL PHONES (600px wide and below)
+   ========================================================================== */
+@media (max-width: 600px) {
+  /* Header links closer together and slightly smaller */
+  nav {
+    gap: 10px;
+    font-size: .9rem;
+  }
+
+  /* Logo gets its own row; the links go underneath */
+  nav .brand {
+    width: 100%;
+  }
+
+  /* About Us: photo above the text instead of beside it */
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .about img {
+    height: auto;
+    max-height: 260px;
+  }
+  .about p {
+    font-size: 1.1rem;
+  }
+
+  /* Smaller text in the booking step bar */
+  .steps li {
+    font-size: .65rem;
+  }
+
+  /* Two-column layouts and report filters become one column */
+  .two, .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   21. RESPONSIVE: ADMIN ON TABLETS AND PHONES (760px wide and below)
+   The sidebar turns into a bar across the top.
+   ========================================================================== */
+@media (max-width: 760px) {
+  /* One column: the sidebar goes above the content */
+  .admin-layout {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .sidebar {
+    min-width: 0;
+  }
+
+  /* Sidebar becomes a top bar: logo and Logout on one row, links underneath */
+  .sidebar {
+    position: sticky;
+    height: auto;
+    z-index: 5;
+    padding: 10px 12px;
+    gap: 8px;
+    border-right: 0;
+    border-bottom: 3px solid var(--gold);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sidebar .brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Section links go on their own row and scroll sideways */
+  .side-nav {
+    order: 3;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .side {
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 10px;
+  }
+
+  /* Logout moves to the right of the logo; "Signed in as" is hidden */
+  .side-foot {
+    margin: 0 0 0 auto;
+    border: 0;
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+  }
+  .side-foot .small {
+    display: none;
+  }
+
+  /* Less padding around the content */
+  .admin-main {
+    padding: 20px 16px;
+  }
+}
+
+
+/* ==========================================================================
+   22. PRINT: REPORT PRINTING / SAVE AS PDF
+   Only the Reports section is printed.
+   ========================================================================== */
+@media print {
+  /* White background to save ink */
+  body {
+    background: #fff;
+  }
+
+  /* Hide the sidebar, filters, buttons and every admin section except Reports */
+  .no-print, .admin-main>section:not(#reportsView) {
+    display: none!important;
+  }
+
+  /* Report uses the full page width */
+  .admin-layout {
+    display: block;
+  }
+  .admin-main {
+    padding: 0;
+    max-width: none;
+  }
+
+  /* Summary cards: 3 per row, never split across pages */
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stats .card {
+    padding: 8px;
+    break-inside: avoid;
+  }
+
+  /* Table shows in full (no scrolling) with small text */
+  .table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+  .table-wrap table {
+    min-width: 0;
+    font-size: 9pt;
+  }
+
+  /* Light grey table header, and table rows are never split across pages */
+  th {
+    background: #eee;
+    color: #000;
+  }
+  tr {
+    break-inside: avoid;
+  }
 }
