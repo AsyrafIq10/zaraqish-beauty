@@ -72,6 +72,18 @@ async function registerCustomer(data) {
   cacheUser(r.user);
   return { user: currentUser() };
 }
+// Saves the signed-in user's own details (name, phone, notes) to the database.
+async function saveProfile(data) {
+  const r = await api("profile.php", data);
+  if (!r.ok) return { error: r.error };
+  cacheUser(r.user);            // update the browser's display copy (header name etc.)
+  return { user: currentUser() };
+}
+// Changes the signed-in user's password.
+async function changePassword(current, password) {
+  const r = await api("password.php", { current, password });
+  return r.ok ? {} : { error: r.error };
+}
 
 // Registration rules (marking rubric). php/lib/validate.php applies the same rules with the same
 // messages; change both together. Returns the first error message, or "" when everything is valid.

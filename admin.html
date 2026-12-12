@@ -45,15 +45,15 @@
           <h2 id="userTitle">Edit user</h2>
           <div class="two">
             <div>
-              <label for="uUser">Username</label><input id="uUser" readonly aria-describedby="uUserHelp">
-              <p class="small" id="uUserHelp">The username cannot be changed.</p>
-              <label for="uName">Display name *</label><input id="uName" maxlength="40">
+              <label for="uUser">Email</label><input id="uUser" readonly aria-describedby="uUserHelp">
+              <p class="small" id="uUserHelp">The email is the login, so it cannot be changed here.</p>
+              <label for="uName">Full name *</label><input id="uName" maxlength="100">
               <label for="uPhone">Phone</label><input type="tel" id="uPhone" placeholder="012-345 6789">
-              <label for="uEmail">Email</label><input type="email" id="uEmail">
             </div>
             <div>
               <label for="uNotes">Notes: allergies, skin concerns</label><textarea id="uNotes" maxlength="300" rows="3"></textarea>
-              <label for="uPass">New password (leave blank to keep the current one)</label><input type="password" id="uPass" autocomplete="new-password">
+                            <label for="uPass">New password (leave blank to keep the current one)</label><input type="password" id="uPass" autocomplete="new-password" aria-describedby="uPassHelp">
+              <p class="small" id="uPassHelp">6 to 8 characters, with at least 1 uppercase letter, 1 number and 1 special character. No spaces.</p>
               <label for="uPass2">Confirm new password</label><input type="password" id="uPass2" autocomplete="new-password">
             </div>
           </div>
