@@ -35,7 +35,7 @@ function draw() {
     return '<div class="box"><p><span class="badge ' + b.status + '">' + b.status + "</span> <b>" + esc(b.ref) + "</b></p>" +
       "<p><b>" + esc(b.service) + "</b><br>" + esc(b.date) + ", " + clock(b.start) + " (" + b.minutes + " min)</p>" +
       "<p>" + esc(b.name) + " · " + esc(b.phone) + (b.email ? " · " + esc(b.email) : "") +
-      '<br><span class="small">' + (b.user ? "Account: " + esc(b.user) + (findUser(b.user) ? "" : " (deleted)") : "Made before accounts were added") + "</span></p>" +
+      '<br><span class="small">' + (b.user ? "Account: " + esc(b.user) + (USERS.length && !userByEmail(b.user) ? " (deleted)" : "") : "Made before accounts were added") + "</span></p>" +
       (b.notes ? "<p>Notes: " + esc(b.notes) + "</p>" : "") +
       "<p>Price " + money(b.price) + " · Deposit " + money(b.deposit) + "</p>" +
       (b.reason ? "<p>Reason: " + esc(b.reason) + "</p>" : "") + (b.refund ? "<p><b>" + b.refund + "</b></p>" : "") +
@@ -206,69 +206,91 @@ $("fStatus").onchange = $("fDate").onchange = () => { draw(); toast("Showing " +
 $("clear").onclick = () => { $("fStatus").value = ""; $("fDate").value = ""; draw(); toast("Filter cleared. Showing all " + shownCount() + " booking(s).", "info"); };
 const showName = () => { const u = currentUser(); $("signedIn").textContent = "Signed in as " + (u ? u.name : ""); };
 
-// ---- Users ----
-let editingUser = null;
+// ---- Users (from MySQL, through php/admin_users.php) ----
+let editingUser = null;   // id of the user being edited
+let USERS = [];           // the user list last loaded from the server
+
+const userById = id => USERS.find(u => u.id === id);
+const userByEmail = email => USERS.find(u => u.email === email);
+
+// Load the users from the database, then redraw the table and the bookings (they show account names)
+async function loadUsers() {
+  const r = await api("admin_users.php");
+  if (!r.ok) {
+    $("usersMsg").textContent = r.error; $("usersMsg").classList.remove("ok");
+    toast(r.error, "error");
+    return;
+  }
+  USERS = r.users;
+  drawUsers(); draw();
+}
+
 function drawUsers() {
   const me = currentUser(), all = getBookings();
-  $("usersTable").innerHTML = "<thead><tr><th>Username</th><th>Display name</th><th>Role</th><th>Phone</th><th>Email</th>" +
-    '<th class="num">Bookings</th><th>Actions</th></tr></thead><tbody>' + getUsers().map(u => {
-      const self = me && u.username === me.username;
-      return "<tr><td><b>" + esc(u.username) + "</b>" + (self ? ' <span class="small">(you)</span>' : "") + "</td><td>" + esc(u.name) +
+  $("usersTable").innerHTML = "<thead><tr><th>Email</th><th>Full name</th><th>Role</th><th>Phone</th>" +
+    '<th class="num">Bookings</th><th>Actions</th></tr></thead><tbody>' + (USERS.length ? USERS.map(u => {
+      const self = me && u.email === me.email;
+      return "<tr><td><b>" + esc(u.email) + "</b>" + (self ? ' <span class="small">(you)</span>' : "") + "</td><td>" + esc(u.name) +
         '</td><td><span class="badge role-' + esc(u.role) + '">' + (u.role === "admin" ? "Admin" : "Customer") + "</span></td><td>" + esc(u.phone || "-") +
-        "</td><td>" + esc(u.email || "-") + '</td><td class="num">' + all.filter(b => b.user === u.username).length + '</td><td><div class="row tight">' +
-        '<button type="button" class="btn light" data-user="edit" data-name="' + esc(u.username) + '">Edit</button>' +
-        '<button type="button" class="btn danger" data-user="delete" data-name="' + esc(u.username) + '"' +
+        '</td><td class="num">' + all.filter(b => b.user === u.email).length + '</td><td><div class="row tight">' +
+        '<button type="button" class="btn light" data-user="edit" data-id="' + u.id + '">Edit</button>' +
+        '<button type="button" class="btn danger" data-user="delete" data-id="' + u.id + '"' +
         (self ? ' disabled title="You cannot delete the account you are signed in with"' : "") + ">Delete</button></div></td></tr>";
-    }).join("") + "</tbody>";
+    }).join("") : '<tr><td colspan="6">No users yet.</td></tr>') + "</tbody>";
 }
+
 function closeUserForm() { $("userForm").classList.add("hide"); editingUser = null; }
 function openUserForm(u) {
-  editingUser = u.username;
-  $("userTitle").textContent = "Edit user: " + u.username;
-  $("uUser").value = u.username; $("uName").value = u.name; $("uPhone").value = u.phone || "";
-  $("uEmail").value = u.email || ""; $("uNotes").value = u.notes || ""; $("uPass").value = ""; $("uPass2").value = "";
+  editingUser = u.id;
+  $("userTitle").textContent = "Edit user: " + u.email;
+  $("uUser").value = u.email; $("uName").value = u.name; $("uPhone").value = u.phone || "";
+  $("uNotes").value = u.notes || ""; $("uPass").value = ""; $("uPass2").value = "";
   $("userError").textContent = ""; $("usersMsg").textContent = "";
   $("userForm").classList.remove("hide"); $("userForm").scrollIntoView({ block: "start" }); $("uName").focus();
-  toast("Editing user " + u.username + ".", "info");
+  toast("Editing user " + u.email + ".", "info");
 }
-$("usersTable").onclick = e => {
+
+// Edit and Delete buttons in the table
+$("usersTable").onclick = async e => {
   const b = e.target.closest("[data-user]");
   if (!b) return;
-  const u = findUser(b.dataset.name), me = currentUser();
-  if (!u) { drawUsers(); toast("That user no longer exists.", "error"); return; }
+  const u = userById(Number(b.dataset.id)), me = currentUser();
+  if (!u) { await loadUsers(); toast("That user no longer exists.", "error"); return; }
   if (b.dataset.user === "edit") return openUserForm(u);
-  if (me && u.username === me.username) return;
-  const n = getBookings().filter(x => x.user === u.username).length;
-  if (!confirm('Delete user "' + u.username + '" (' + u.name + ")?" + (n ? " Their " + n + " booking(s) stay in the system." : "") + " This cannot be undone.")) { toast("Delete cancelled.", "info"); return; }
-  const ok = save("zq_users", getUsers().filter(x => x.username !== u.username));
-  if (editingUser === u.username) closeUserForm();
-  $("usersMsg").textContent = ok ? 'User "' + u.username + '" deleted.' : "This browser could not save the change.";
-  $("usersMsg").classList.toggle("ok", ok);
-  toast($("usersMsg").textContent, ok ? "success" : "error");
-  drawUsers(); draw();
+  if (me && u.email === me.email) return;
+  const n = getBookings().filter(x => x.user === u.email).length;
+  if (!confirm('Delete user "' + u.email + '" (' + u.name + ")?" + (n ? " Their " + n + " booking(s) stay in the system." : "") + " This cannot be undone.")) { toast("Delete cancelled.", "info"); return; }
+  const r = await api("admin_users.php", { action: "delete", id: u.id });
+  if (editingUser === u.id) closeUserForm();
+  const msg = r.ok ? 'User "' + u.email + '" deleted.' : r.error;
+  $("usersMsg").textContent = msg; $("usersMsg").classList.toggle("ok", r.ok);
+  toast(msg, r.ok ? "success" : "error");
+  await loadUsers();
 };
+
 $("userCancel").onclick = () => { closeUserForm(); toast("Changes cancelled.", "info"); };
-$("userForm").onsubmit = e => {
+
+// Save user: the server checks the rules and saves to MySQL
+$("userForm").onsubmit = async e => {
   e.preventDefault();
   const fail = m => { $("userError").textContent = m; toast(m, "error"); };
-  const name = $("uName").value.trim(), phone = $("uPhone").value.trim(), email = $("uEmail").value.trim();
   const pass = $("uPass").value, pass2 = $("uPass2").value;
-  if (!findUser(editingUser)) { closeUserForm(); drawUsers(); toast("That user no longer exists.", "error"); return; }
-  if (name.length < 2) return fail("Display name must be at least 2 characters.");
-  if (phone && (!/^[\d\s+-]+$/.test(phone) || !/^01\d{8,9}$/.test(digits(phone)))) return fail("Enter a Malaysian mobile number, such as 012-345 6789.");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Check the email address.");
-  if (pass || pass2) {
-    if (pass.length < 8) return fail("New password must be at least 8 characters.");
-    if (pass !== pass2) return fail("New password and confirmation do not match.");
-  }
-  const changes = { name, phone: phone ? digits(phone) : "", email, notes: $("uNotes").value.trim() };
-  if (pass) changes.password = pass;
-  if (!updateUser(editingUser, changes)) return fail("This browser could not save the change.");
-  $("usersMsg").textContent = 'User "' + editingUser + '" saved.' + (pass ? " The new password works from their next login." : "");
-  $("usersMsg").classList.add("ok");
-  toast($("usersMsg").textContent);
-  closeUserForm(); drawUsers(); showName(); draw();
+  if ((pass || pass2) && pass !== pass2) return fail("New password and confirmation do not match.");
+  const u = userById(editingUser);
+  if (!u) { closeUserForm(); await loadUsers(); toast("That user no longer exists.", "error"); return; }
+  const r = await api("admin_users.php", { action: "update", id: u.id,
+    name: $("uName").value, phone: $("uPhone").value, notes: $("uNotes").value, password: pass });
+  if (!r.ok) return fail(r.error);
+  const msg = 'User "' + u.email + '" saved.' + (pass ? " The new password works from their next login." : "");
+  $("usersMsg").textContent = msg; $("usersMsg").classList.add("ok");
+  toast(msg);
+  closeUserForm();
+  const me = currentUser();
+  if (me && u.email === me.email) await refreshMe();   // you edited yourself: update the sidebar name
+  showName();
+  await loadUsers();
 };
+
 
 // ---- Reports ----
 const sum = (list, f) => round2(list.reduce((t, b) => t + f(b), 0));
@@ -365,12 +387,6 @@ $("rCsv").onclick = downloadCsv;
 // Alert while the page is open: fires when another tab of this browser adds a booking.
 window.addEventListener("storage", e => {
   if (e.key === "zq_catalog") { drawServices(); return; }
-  if (e.key === "zq_users") {
-    const before = $("usersTable").querySelectorAll("tbody tr").length;
-    drawUsers(); showName();
-    if ($("usersTable").querySelectorAll("tbody tr").length > before) toast("A new customer has registered.", "info");
-    return;
-  }
   if (e.key !== "zq_bookings") return;
   const n = getBookings().length;
   if (n > seen) { $("alert").textContent = "New booking received. Check the Pending list."; $("alert").classList.remove("hide"); toast("New booking received.", "info"); }
@@ -378,5 +394,5 @@ window.addEventListener("storage", e => {
 });
 
 showName();
-draw(); drawServices(); drawUsers();
+draw(); drawServices(); loadUsers();
 showView(location.hash.slice(1));

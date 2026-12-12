@@ -1,0 +1,2 @@
+# Include files only: never served directly.
+Require all denied

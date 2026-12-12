@@ -1,50 +1,119 @@
-// PROTOTYPE LOGIN ONLY - NOT SECURE.
-// Accounts and plain-text passwords live in this browser's localStorage and are checked in JavaScript,
-// so anyone using the browser can read or bypass them. Replace with server-side login (PHP + hashed passwords).
-const DEFAULT_USERS = [
-  { username: "Admin", password: "Admin123", role: "admin", name: "Admin", phone: "", email: "", notes: "" },
-  { username: "Asyraf", password: "Asyraf10", role: "customer", name: "Iqbal", phone: "", email: "", notes: "" }
-];
+// Login, registration and logout go through the PHP endpoints in php/ (sessions, hashed passwords in MySQL).
+// The PHP session is the only real login. The browser keeps a display-only copy of the signed-in user
+// (no password) in localStorage "zq_me" so pages can draw at once; it is checked against php/me.php on
+// every page load, and every PHP endpoint checks the session itself.
 // Pages that need a login, and which role may open them.
 const PAGE_ROLES = { "booking.html": "customer", "check.html": "customer", "profile.html": "customer", "admin.html": "admin" };
 const PAGES = ["index.html", "services.html", "login.html", "register.html", "gallery.html", "contact.html"].concat(Object.keys(PAGE_ROLES));
 let GUARD_ROLE = null;
+let CSRF = null;
 
-function getUsers() {
-  const users = load("zq_users", null);
-  if (Array.isArray(users) && users.length) return users;
-  save("zq_users", DEFAULT_USERS);
-  return DEFAULT_USERS.map(u => Object.assign({}, u));
+// Calls a php/ endpoint. GET when body is undefined, otherwise POST JSON with the CSRF token.
+// Resolves to { ok: true, ...data } or { ok: false, status, error }.
+async function api(path, body, retried) {
+  const opts = { credentials: "same-origin", headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    opts.method = "POST";
+    opts.headers["Content-Type"] = "application/json";
+    opts.headers["X-CSRF-Token"] = CSRF || "";
+    opts.body = JSON.stringify(body);
+  }
+  let res, data = null;
+  try { res = await fetch("php/" + path, opts); } catch (e) {
+    return { ok: false, status: 0, error: "Cannot reach the server. Check that it is running and try again." };
+  }
+  try { data = await res.json(); } catch (e) {}
+  if (data && data.csrf) CSRF = data.csrf;
+  // Token missing or out of date (for example the session timed out): get a fresh one and try once more.
+  if (res.status === 403 && data && data.code === "csrf" && !retried && body !== undefined) {
+    const me = await api("me.php");
+    if (me.ok) return api(path, body, true);
+  }
+  if (!res.ok) return { ok: false, status: res.status, error: (data && data.error) || "Something went wrong on the server. Please try again." };
+  return Object.assign({ ok: true }, data);
 }
-const findUser = name => getUsers().find(u => u.username.toLowerCase() === String(name || "").trim().toLowerCase());
+
+// The user's email is their login, so it also serves as `username`, the key bookings are saved under.
+function cacheUser(u) {
+  if (u) save("zq_me", Object.assign({}, u, { username: u.email }));
+  else try { localStorage.removeItem("zq_me"); } catch (e) {}
+}
 function currentUser() {
-  const s = load("zq_session", null);
-  return s && s.username ? findUser(s.username) || null : null;
+  const u = load("zq_me", null);
+  return u && u.email && u.role ? u : null;
 }
-function logIn(username, password) {
-  const u = findUser(username);
-  if (!u || u.password !== password) return null;
-  return save("zq_session", { username: u.username }) ? u : null;
+// Asks the server who is logged in and updates the local copy.
+// Resolves to the user, null when logged out, or undefined when the server could not be reached.
+async function refreshMe() {
+  const r = await api("me.php");
+  if (!r.ok) return undefined;
+  const before = JSON.stringify(currentUser()), u = r.user || null;
+  cacheUser(u);
+  if (JSON.stringify(currentUser()) !== before) renderNav();
+  if (r.expired) toast("Your session timed out. Please log in again.", "info");
+  return u;
 }
-function logOut() {
-  try { localStorage.removeItem("zq_session"); } catch (e) {}
+async function logIn(email, password) {
+  const r = await api("login.php", { email: email.trim(), password });
+  if (!r.ok) return { error: r.error };
+  cacheUser(r.user);
+  return { user: currentUser() };
+}
+async function logOut() {
+  await api("logout.php", {});
+  cacheUser(null);
   toastNext("You have logged out.", "info");
   location.href = "index.html";
 }
+// New customer accounts only; admins are created with php/create_admin.php.
+async function registerCustomer(data) {
+  const r = await api("register.php", data);
+  if (!r.ok) return { error: r.error };
+  cacheUser(r.user);
+  return { user: currentUser() };
+}
+// Saves the signed-in user's own details (name, phone, notes) to the database.
+async function saveProfile(data) {
+  const r = await api("profile.php", data);
+  if (!r.ok) return { error: r.error };
+  cacheUser(r.user);            // update the browser's display copy (header name etc.)
+  return { user: currentUser() };
+}
+// Changes the signed-in user's password.
+async function changePassword(current, password) {
+  const r = await api("password.php", { current, password });
+  return r.ok ? {} : { error: r.error };
+}
+
+// Registration rules (marking rubric). php/lib/validate.php applies the same rules with the same
+// messages; change both together. Returns the first error message, or "" when everything is valid.
+function validateRegistration(d) {
+  const name = d.name.trim().replace(/ +/g, " "), email = d.email.trim(), pass = d.password;
+  if (!name) return "Enter your full name.";
+  if (!/^[A-Za-z ]+$/.test(name)) return "Full name can only contain letters and spaces.";
+  if (name.length < 2 || name.length > 100) return "Full name must be 2 to 100 characters.";
+  if (!email) return "Enter your email address.";
+  if (email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return "Check the email address.";
+  if (!/^[\d\s+-]+$/.test(d.phone) || !/^01\d{8,9}$/.test(digits(d.phone))) return "Enter a Malaysian mobile number, such as 012-345 6789.";
+  if ([...d.notes.trim()].length > 300) return "Notes can be at most 300 characters.";
+  if (/\s/.test(pass)) return "Password cannot contain spaces.";
+  if ([...pass].length < 6 || [...pass].length > 8) return "Password must be 6 to 8 characters.";
+  if (!/[A-Z]/.test(pass)) return "Password needs at least 1 uppercase letter.";
+  if (!/\d/.test(pass)) return "Password needs at least 1 number.";
+  if (!/[^A-Za-z0-9]/.test(pass)) return "Password needs at least 1 special character, such as ! @ # $.";
+  if (d.agree !== true) return "Tick the box to continue.";
+  return "";
+}
+
+// LEGACY, browser-only accounts: still used by the admin Users panel (js/admin.js) and js/profile.js
+// until they get PHP endpoints. They no longer create demo accounts or hold the real login.
+const getUsers = () => { const users = load("zq_users", []); return Array.isArray(users) ? users : []; };
+const findUser = name => getUsers().find(u => u.username.toLowerCase() === String(name || "").trim().toLowerCase());
 function updateUser(username, changes) {
   const users = getUsers(), u = users.find(x => x.username === username);
   if (!u) return false;
   Object.assign(u, changes);
   return save("zq_users", users);
-}
-// New customer accounts only; admins are never created here.
-function registerCustomer(data) {
-  const users = getUsers();
-  if (users.some(u => u.username.toLowerCase() === data.username.toLowerCase())) return { error: "That username is already taken. Try another." };
-  users.push({ username: data.username, password: data.password, role: "customer", name: data.name,
-    phone: data.phone, email: data.email, notes: data.notes, created: new Date().toISOString() });
-  if (!save("zq_users", users)) return { error: "This browser could not save your account. Check storage settings." };
-  return { user: logIn(data.username, data.password) };
 }
 const homeFor = u => u.role === "admin" ? "admin.html" : "index.html";
 const thisPage = () => location.pathname.split("/").pop() || "index.html";
@@ -65,11 +134,18 @@ function destination(next, u) {
   return next && (!role || role === u.role) ? next : homeFor(u);
 }
 
+// Asked once per page load; pages can wait on it.
+const SERVER_CHECK = refreshMe();
+
 // Call at the top of a protected page. Returns the user, or redirects and returns null.
+// The local copy decides at once; when the server disagrees, the page reloads and decides again.
 function requireRole(role) {
   GUARD_ROLE = role;
   const u = currentUser();
-  if (u && u.role === role) return u;
+  if (u && u.role === role) {
+    SERVER_CHECK.then(s => { if (s !== undefined && !(s && s.role === role)) location.reload(); });
+    return u;
+  }
   document.documentElement.style.display = "none";
   window.REDIRECTING = true;
   toastNext(u ? "That page is not available for your account." : "Please log in to continue.", "info");
@@ -117,8 +193,8 @@ document.addEventListener("keydown", e => {
 });
 // Logging in or out in another tab updates this one.
 window.addEventListener("storage", e => {
-  if (e.key !== "zq_session" && e.key !== "zq_users" && e.key !== null) return;
+  if (e.key !== "zq_me" && e.key !== null) return;
   const u = currentUser();
   if (GUARD_ROLE && !(u && u.role === GUARD_ROLE)) location.reload();
-  else { renderNav(); if (e.key === "zq_session") toast(u ? "Signed in as " + u.name + " in another tab." : "You were logged out in another tab.", "info"); }
+  else { renderNav(); if (e.key === "zq_me") toast(u ? "Signed in as " + u.name + " in another tab." : "You were logged out in another tab.", "info"); }
 });
