@@ -1,0 +1,85 @@
+/* ==========================================================================
+   GALLERY PAGE
+   Loaded after style.css, so it can use the same colours: var(--green), var(--gold) ...
+   ========================================================================== */
+
+/* Short instruction line under the Gallery title */
+.gallery-intro {
+  margin-bottom: 16px;
+}
+
+/* The "desk": a dark green board with a gold border that the photos lie on */
+.desk {
+  position: relative;
+  height: 75vh;
+  min-height: 480px;
+  background: var(--green);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Area inside the desk where the photos are placed (starts in the centre) */
+.photos {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* One photo holder that can be dragged around */
+.drag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.drag:active {
+  cursor: grabbing;
+}
+
+/* The white "printed photo" frame */
+.drag figure {
+  margin: 0;
+  padding: 12px;
+  background: #fff;
+  width: clamp(140px, 24vmin, 220px);
+  border-radius: 4px;
+  box-shadow: 0 0 4vmin rgba(0,0,0,.75), 0 0 .5vmin rgba(0,0,0,.5);
+  font-family: 'Just Another Hand', cursive;
+  font-size: clamp(20px, 3.4vmin, 30px);
+  color: var(--green);
+  transition: box-shadow .2s ease;
+}
+
+/* Bigger shadow on the photo that is enlarged */
+.drag.active figure {
+  box-shadow: 5vmin 5vmin 4vmin rgba(0,0,0,.75), 0 0 2vmin rgba(0,0,0,.2);
+}
+
+/* The photo itself: square, cropped to fit */
+.drag figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Handwritten caption under the photo */
+.drag figcaption {
+  text-align: center;
+  line-height: 1.2;
+  margin-top: 6px;
+  pointer-events: none;
+}
+
+/* RESPONSIVE: smaller desk on phones */
+@media (max-width: 600px) {
+  .desk {
+    height: 70vh;
+    min-height: 420px;
+  }
+}

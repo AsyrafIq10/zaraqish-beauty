@@ -7,7 +7,7 @@ const DEFAULT_USERS = [
 ];
 // Pages that need a login, and which role may open them.
 const PAGE_ROLES = { "booking.html": "customer", "check.html": "customer", "profile.html": "customer", "admin.html": "admin" };
-const PAGES = ["index.html", "services.html", "login.html", "register.html"].concat(Object.keys(PAGE_ROLES));
+const PAGES = ["index.html", "services.html", "login.html", "register.html", "gallery.html", "contact.html"].concat(Object.keys(PAGE_ROLES));
 let GUARD_ROLE = null;
 
 function getUsers() {
@@ -83,11 +83,12 @@ function renderNav() {
   if (!nav) return;
   const u = currentUser();
   const brand = '<a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>';
-  const main = '<a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a>';
+  const visitorLinks = '<a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a>';
+  const customerLinks = '<a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a>';
   const out = '<button type="button" class="linkish" data-logout>Logout</button>';
-  nav.innerHTML = !u ? brand + main + '<a class="push" href="login.html">' + USER_ICON + " Login</a>"
+    nav.innerHTML = !u ? brand + visitorLinks + '<a class="push" href="login.html">' + USER_ICON + " Login</a>"
     : u.role === "admin" ? brand + '<a class="push" href="admin.html">' + USER_ICON + " Admin</a>" + out
-    : brand + main + '<div class="user-menu push"><button type="button" class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">' +
+    : brand + customerLinks + '<div class="user-menu push"><button type="button" class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">' +
         USER_ICON + "<span>" + esc(u.name) + '</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 8 7-8z"/></svg></button>' +
         '<div class="user-drop hide" id="userMenu" role="menu"><a role="menuitem" href="profile.html">Profile</a>' +
         '<button type="button" role="menuitem" data-logout>Logout</button></div></div>';

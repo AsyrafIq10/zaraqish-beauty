@@ -1,0 +1,225 @@
+/* ==========================================================================
+   CONTACT US PAGE
+   Loaded after style.css, so it uses the same colours: var(--green), var(--gold) ...
+   Layout follows the hand sketch: details and map on the left,
+   tall photo with "Follow us" on the right. Plain type and thin lines, no boxes.
+   ========================================================================== */
+
+/* Two columns: details on the left (slightly wider), photo on the right */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: 56px;
+  align-items: start;
+  margin: 16px 0 32px;
+}
+
+/* "Contact Us" page title, bigger than other page titles */
+.contact h1 {
+  font-size: 3.4rem;
+  margin-bottom: 10px;
+}
+
+/* "Have a question about our treatments? ..." */
+.contact-intro {
+  font-size: 1.1rem;
+  max-width: 36ch;
+  margin-bottom: 24px;
+}
+
+/* --------------------------------------------------------------------------
+   Call and WhatsApp: two round outline icons
+   -------------------------------------------------------------------------- */
+.quick {
+  display: flex;
+  gap: 14px;
+}
+
+/* One round icon link with a green outline */
+.quick a {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  transition: background .15s, color .15s;
+}
+
+/* Filled green with a gold icon when hovered */
+.quick a:hover {
+  background: var(--green);
+  color: var(--gold);
+}
+.quick svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Small label that appears under an icon on hover: "Call us" / "WhatsApp us".
+   The text comes from the link's data-tip attribute. */
+.quick a {
+  position: relative;
+}
+.quick a::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background: var(--green);
+  color: var(--cream);
+  font-size: .82rem;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+}
+
+/* Show the label when the mouse is over the icon, or it has keyboard focus */
+.quick a:hover::after,
+.quick a:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   Physical address and opening hours, between two thin lines
+   -------------------------------------------------------------------------- */
+.contact-details {
+  margin-top: 22px;
+  border-top: 1px solid #CFC3A0;
+  border-bottom: 1px solid #CFC3A0;
+  padding: 6px 0;
+}
+
+/* One row: icon and label on the left (190px), details on the right,
+   both starting on the same line */
+.detail {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 16px 0;
+}
+
+/* Icon beside the label, so the label lines up with the first line of the details */
+.detail-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--green);
+}
+.detail-label svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* The address and hours text */
+.detail address,
+.detail p {
+  font-style: normal;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* The address is a link to Google Maps directions.
+   It looks like normal text, and gets a gold underline on hover. */
+.detail address a {
+  color: inherit;
+  text-decoration: none;
+}
+.detail address a:hover,
+.detail address a:focus-visible {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Google Map under the details (left column width)
+   -------------------------------------------------------------------------- */
+.contact-map {
+  display: block;
+  width: 100%;
+  height: 260px;
+  margin-top: 22px;
+  border: 1px solid #CFC3A0;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Right column: tall photo and "Follow us" icons under it
+   -------------------------------------------------------------------------- */
+.contact-photo {
+  margin: 0;
+}
+
+/* Photo cropped so the wooden sign stays in view, with a thin border */
+.contact-photo img {
+  display: block;
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+  object-position: center 70%;
+  border: 1px solid #CFC3A0;
+  border-radius: 4px;
+}
+
+/* "Follow us:" and the three icons, centred under the photo */
+.follow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.follow span {
+  margin-right: 4px;
+}
+
+/* One social media icon link */
+.follow a {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+}
+.follow a:hover {
+  color: #8A6A1C;
+}
+.follow svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE: tablets and phones (760px and below) use one column,
+   so the photo and Follow us go under the map
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .contact {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .contact h1 {
+    font-size: 2.5rem;
+  }
+  /* Label goes above the details on narrow screens */
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .contact-photo img {
+    height: 360px;
+  }
+}

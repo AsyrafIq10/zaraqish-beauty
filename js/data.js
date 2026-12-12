@@ -1,5 +1,5 @@
 // Shared data and helpers. Sample storage uses localStorage; PHP + MySQL will replace it.
-const SETTINGS = { open: 10 * 60, close: 19 * 60, step: 30, capacity: 2, depositRate: 0.4, shopPhone: "" };
+const SETTINGS = { open: 10 * 60, close: 19 * 60, step: 30, capacity: 2, depositRate: 0.4, shopPhone: "60168822238" };
 
 // [name, normal price, promo price, placeholder minutes, enquiry only]
 const CATALOG = {
