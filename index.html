@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home | Zaraqish</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home_styles.css">
   <script src="js/data.js"></script>
   <script src="js/auth.js"></script>
 </head>
@@ -28,14 +29,22 @@
       </div>
     </section>
     <h2>Our Services</h2>
-    <ul class="groups" id="featured"></ul>
+    <!-- Services slider: cards and dots are built by js/home.js from the service list -->
+    <section class="slider" id="serviceSlider" aria-roledescription="carousel" aria-label="Our services" tabindex="0">
+      <div class="slider-stage" id="slides" aria-live="polite"></div>
+      <div class="slider-controls">
+        <button type="button" class="slider-arrow" id="sliderPrev" aria-label="Previous service">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <div class="slider-dots" id="sliderDots"></div>
+        <button type="button" class="slider-arrow" id="sliderNext" aria-label="Next service">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
     <p><a class="btn" href="booking.html">Book Now</a></p>
   </main>
   <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
-  <script>
-    $("featured").innerHTML = getCatalog().groups.map(g =>
-      '<li><a href="services.html#' + g.id + '">' + esc(g.name) + "</a></li>").join("");
-    window.addEventListener("storage", () => location.reload());
-  </script>
+  <script src="js/home.js"></script>
 </body>
 </html>
