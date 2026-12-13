@@ -4,14 +4,18 @@
 declare(strict_types=1);
 
 // Configure your SMTP credentials here (e.g., Gmail App Password, Brevo, or hosting SMTP).
-// Leave SMTP_USER empty during local offline testing to log notifications to php/lib/email_log.txt.
-const SMTP_HOST      = 'smtp.gmail.com';
-const SMTP_PORT      = 587;
-const SMTP_SECURE    = 'tls'; // 'tls' (port 587), 'ssl' (port 465), or ''
-const SMTP_USER      = '';    // e.g. 'yourshop@gmail.com'
-const SMTP_PASS      = '';    // e.g. 16-char Gmail App Password (no spaces)
-const MAIL_FROM      = 'noreply@zaraqishbeauty.com';
-const MAIL_FROM_NAME = 'Zaraqish Beauty Spa';
+// SMTP settings: the real login lives in mail_config.php (not committed).
+// Copy mail_config.example.php to mail_config.php and fill it in. Without it, emails are only logged.
+if (is_file(__DIR__ . '/mail_config.php')) {
+    require __DIR__ . '/mail_config.php';
+}
+defined('SMTP_HOST')      || define('SMTP_HOST', 'smtp.gmail.com');
+defined('SMTP_PORT')      || define('SMTP_PORT', 587);
+defined('SMTP_SECURE')    || define('SMTP_SECURE', 'tls'); // 'tls' (587), 'ssl' (465) or ''
+defined('SMTP_USER')      || define('SMTP_USER', '');
+defined('SMTP_PASS')      || define('SMTP_PASS', '');
+defined('MAIL_FROM')      || define('MAIL_FROM', 'noreply@zaraqishbeauty.com');
+defined('MAIL_FROM_NAME') || define('MAIL_FROM_NAME', 'Zaraqish Beauty Spa');
 
 /**
  * Sends a plain-text notification email via SMTP (if configured) or PHP mail(),
@@ -72,7 +76,7 @@ function send_notification_email(string $toEmail, string $toName, string $subjec
 function smtp_send_plain(
     string $toEmail,
     string $toName,
-    string $fromEmail,
+    string $fromEmail,  
     string $fromName,
     string $subject,
     string $body

@@ -20,6 +20,12 @@ $date    = $str('date');
 $time    = $str('time');
 $reason  = $str('reason');
 
+// Customers can only trigger the "Booking Received" email for themselves.
+// Confirmed / Declined emails may only be sent by the admin.
+if ($me['role'] !== 'admin' && $event !== 'submitted') {
+    send_json(403, ['error' => 'Only the admin can send booking updates.']);
+}
+
 // Customers may only trigger notifications for their own account email
 if ($me['role'] !== 'admin' && strtolower($email) !== strtolower($me['email'])) {
     send_json(403, ['error' => 'You can only send notifications for your own booking.']);
