@@ -1,0 +1,4 @@
+[2026-12-13 06:44:22] [QUEUED/LOGGED] [MAIL] To: jul@gmail.com | Subject: Welcome to Zaraqish Beauty Spa | PHP mail() unavailable on local server; logged locally.
+[2026-12-13 06:46:10] [QUEUED/LOGGED] [MAIL] To: jul@gmail.com | Subject: Booking Received (ZQ-5F2FM7) - Zaraqish Beauty Spa | PHP mail() unavailable on local server; logged locally.
+[2026-12-13 06:51:12] [QUEUED/LOGGED] [MAIL] To: jul@gmail.com | Subject: Booking Received (ZQ-RJOPK7) - Zaraqish Beauty Spa | PHP mail() unavailable on local server; logged locally.
+[2026-12-13 06:52:05] [QUEUED/LOGGED] [MAIL] To: jul@gmail.com | Subject: Booking Confirmed (ZQ-RJOPK7) - Zaraqish Beauty Spa | PHP mail() unavailable on local server; logged locally.

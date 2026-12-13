@@ -76,6 +76,13 @@ $("list").onclick = e => {
   if (!done) return;
   if (!save("zq_bookings", all)) { toast("This browser could not save the change.", "error"); return; }
   $("alert").classList.add("hide"); draw(); toast(done);
+  if ((act === "confirm" || act === "doDecline") && b.email) {
+    api("notify_booking.php", {
+      event: act === "confirm" ? "confirmed" : "declined",
+      email: b.email, name: b.name, ref: b.ref, service: b.service,
+      date: b.date, time: clock(b.start), reason: b.reason || ""
+    });
+  }
 };
 
 let editing = null;
@@ -392,6 +399,85 @@ window.addEventListener("storage", e => {
   if (n > seen) { $("alert").textContent = "New booking received. Check the Pending list."; $("alert").classList.remove("hide"); toast("New booking received.", "info"); }
   seen = n; draw();
 });
+
+
+// ---- Dashboard Charts (Chart.js + dynamic MySQL data from php/dashboard_stats.php) ----
+let catalogChart = null;
+let bookingChart = null;
+let dbStatsCache = null;
+
+async function loadDashboardCharts() {
+  if (typeof Chart === "undefined") return;
+  if (!dbStatsCache) {
+    const r = await api("dashboard_stats.php");
+    if (r.ok) dbStatsCache = r;
+  }
+
+  // 1. Bar chart: Services & Average Price by Category (from MySQL)
+  const catCanvas = $("chartCatalog");
+  if (catCanvas && dbStatsCache && Array.isArray(dbStatsCache.categories)) {
+    const labels = dbStatsCache.categories.map(c => c.category);
+    const counts = dbStatsCache.categories.map(c => c.service_count);
+    const avgPrices = dbStatsCache.categories.map(c => c.avg_price);
+    if (catalogChart) catalogChart.destroy();
+    catalogChart = new Chart(catCanvas, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "Active Treatments", data: counts, backgroundColor: "#0F2E1D", borderRadius: 6, yAxisID: "y" },
+          { label: "Avg Price (RM)", data: avgPrices, backgroundColor: "#C9A24B", borderRadius: 6, yAxisID: "y1" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } },
+        scales: {
+          y:  { beginAtZero: true, position: "left", title: { display: true, text: "Treatments" }, ticks: { precision: 0 } },
+          y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Avg RM" } }
+        }
+      }
+    });
+  }
+
+  // 2. Doughnut chart: Bookings Breakdown + Registered Customers in MySQL
+  const bookCanvas = $("chartBookings");
+  if (bookCanvas) {
+    const all = getBookings();
+    const pending   = all.filter(b => b.status === "Pending").length;
+    const confirmed = all.filter(b => b.status === "Confirmed").length;
+    const declined  = all.filter(b => b.status === "Declined").length;
+    const customers = dbStatsCache && dbStatsCache.users ? (dbStatsCache.users.customer || 0) : 0;
+    if ($("bookingChartNote")) {
+      $("bookingChartNote").textContent = "Registered customers in MySQL: " + customers + " · Total bookings: " + all.length;
+    }
+    if (bookingChart) bookingChart.destroy();
+    bookingChart = new Chart(bookCanvas, {
+      type: "doughnut",
+      data: {
+        labels: ["Confirmed Bookings", "Pending Bookings", "Declined Bookings", "Registered Customers (DB)"],
+        datasets: [{
+          data: [confirmed, pending, declined, customers],
+          backgroundColor: ["#1B4A30", "#C9A24B", "#A33A2B", "#0F2E1D"],
+          borderWidth: 2,
+          borderColor: "#FAF7EF"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: "bottom" } }
+      }
+    });
+  }
+}
+
+const origDrawDashboard = drawDashboard;
+drawDashboard = function(all) {
+  origDrawDashboard(all);
+  loadDashboardCharts();
+};
 
 showName();
 draw(); drawServices(); loadUsers();

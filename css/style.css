@@ -665,6 +665,15 @@ nav a[aria-current] {
   overflow-wrap: anywhere;
 }
 
+
+/* Dashboard Chart.js canvas wrapper */
+.chart-box {
+  position: relative;
+  height: 250px;
+  width: 100%;
+  margin-top: 10px;
+}
+
 /* Report filters: From, To and Status side by side */
 .filters {
   display: grid;

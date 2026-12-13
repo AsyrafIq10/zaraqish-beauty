@@ -1,8 +1,9 @@
 <?php
-// POST {name, email, phone, notes, password, agree} -> creates a customer and logs them in.
+// POST {name, email, phone, notes, password, agree} -> creates a customer, logs them in, and sends welcome email.
 declare(strict_types=1);
 require __DIR__ . '/lib/bootstrap.php';
 require __DIR__ . '/lib/validate.php';
+require __DIR__ . '/lib/mailer.php';
 
 $in = read_json_post();
 [$error, $d] = validate_registration($in);
@@ -29,4 +30,18 @@ try {
 
 $id = (int) $conn->insert_id;
 $csrf = start_user_session($id, 'customer');
-send_json(201, ['user' => current_user($conn), 'csrf' => $csrf]);
+
+$emailBody = "Hi {$d['name']},\n\n"
+    . "Welcome to Zaraqish Beauty Spa & Aesthetic Centre!\n"
+    . "Your customer account has been created using {$d['email']}.\n\n"
+    . "You can now book facials, skin enhancement, body contouring and waxing sessions online.\n"
+    . "Opening hours: Daily, 10:00am - 7:00pm\n"
+    . "Location: Sublot 12, 2nd Floor, Petronas Jalan Matang, Petra Jaya, 93050 Kuching, Sarawak\n\n"
+    . "Thank you,\nZaraqish Beauty Spa Team";
+$mailResult = send_notification_email($d['email'], $d['name'], 'Welcome to Zaraqish Beauty Spa', $emailBody);
+
+send_json(201, [
+    'user' => current_user($conn),
+    'csrf' => $csrf,
+    'email_sent' => $mailResult['sent'],
+]);
