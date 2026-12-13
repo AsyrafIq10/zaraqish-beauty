@@ -109,6 +109,12 @@ function submit() {
     notes: value("notes"), receipt, status: "Pending", reason: "", refund: "", created: new Date().toISOString() });
   if (!save("zq_bookings", bookings)) { say("This browser could not save the booking. Check storage settings or reset the demo data."); return; }
   toast("Booking submitted. Your reference is " + ref + ".");
+  if (who().email) {
+    api("notify_booking.php", {
+      event: "submitted", email: who().email, name: who().name,
+      ref, service: service.name, date, time: clock(start)
+    });
+  }
   [...panels, $("buttons"), $("steps")].forEach(el => el.classList.add("hide"));
   $("done").classList.remove("hide");
   $("done").innerHTML = '<h2>Booking received</h2><div class="box"><p>Your reference: <b id="newRef">' + ref +

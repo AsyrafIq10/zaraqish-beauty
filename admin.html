@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/data.js"></script>
   <script src="js/auth.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <script>requireRole("admin");</script>
 </head>
 <body class="admin-page">
@@ -32,6 +33,18 @@
       <section id="dashboardView">
         <h1>Dashboard</h1>
         <div class="grid stats" id="stats"></div>
+        <div class="two" style="margin-bottom: 16px;">
+          <div class="box">
+            <h2>Treatments &amp; Avg Price by Category</h2>
+            <p class="small" id="catalogChartNote">Loaded from MySQL database</p>
+            <div class="chart-box"><canvas id="chartCatalog" aria-label="Bar chart of treatments and average price per category"></canvas></div>
+          </div>
+          <div class="box">
+            <h2>Bookings &amp; Registered Accounts</h2>
+            <p class="small" id="bookingChartNote">Live booking status &amp; MySQL account totals</p>
+            <div class="chart-box"><canvas id="chartBookings" aria-label="Doughnut chart of bookings and user accounts"></canvas></div>
+          </div>
+        </div>
         <div class="two">
           <div class="box"><h2>Waiting for you</h2><div id="dashPending"></div></div>
           <div class="box"><h2>Today's appointments</h2><div id="dashToday"></div></div>
