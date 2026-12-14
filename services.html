@@ -10,7 +10,7 @@
 </head>
 <body>
   <header><nav>
-    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
+    <a class="brand" href="index.html"><img src="img/logo-96.jpg" srcset="img/logo-96.jpg 96w, img/logo-240.jpg 240w" sizes="48px" width="48" height="48" alt="Zaraqish logo">ZARAQISH</a>
     <a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a><a class="push" href="login.html">Login</a>
   </nav></header>
   <main class="menu-page">
@@ -43,7 +43,7 @@
       const price = (onPromo(s) ? "<s>" + money(s.normal) + "</s> " : "") + "<b>" + money(priceOf(s)) + "</b>";
       const action = !s.available ? '<span class="mi-note">Currently unavailable</span>'
         : s.enquire ? '<span class="mi-note">Consultation needed</span><button type="button" class="btn light" data-ask="' + esc(s.name) + '">Ask</button>'
-        : '<a class="btn" href="booking.html?service=' + encodeURIComponent(s.id) + '" aria-label="Book ' + esc(s.name) + '">Book</a>';
+        : '<a class="btn" href="booking.html?service=' + encodeURIComponent(s.id) + '" aria-label="Add ' + esc(s.name) + ' to cart">Add to cart</a>';
       return '<li class="menu-item' + (s.available ? "" : " off") + '"><div class="mi-top"><span class="mi-name">' + esc(s.name) +
         '</span><span class="mi-dots" aria-hidden="true"></span><span class="mi-price">' + price + "</span></div>" +
         '<div class="mi-bottom"><span class="mi-time">' + CLOCK + s.minutes + " min</span>" +
@@ -130,11 +130,13 @@
       if (SETTINGS.shopPhone) { toast("Opening WhatsApp to ask the shop.", "info"); window.open("https://wa.me/" + SETTINGS.shopPhone); }
       else { $("msg").textContent = "Please ask at the shop about " + ask.dataset.ask + "."; toast(ask.dataset.ask + " needs a consultation. Please ask at the shop.", "info"); }
     };
-    // Admin changes to services in another tab appear straight away.
-    window.addEventListener("storage", e => { if (e.key === "zq_catalog" || e.key === null) { drawMenu(); toast("The treatment menu was updated.", "info"); } });
-
-    drawMenu();
-    if (location.hash) goTo(location.hash.slice(1), false);
+    // Load the menu from the database (php/services.php), then draw it.
+    (async () => {
+      $("menu").innerHTML = '<p class="small">Loading the treatment menu...</p>';
+      await loadCatalog();
+      drawMenu();
+      if (location.hash) goTo(location.hash.slice(1), false);
+    })();
   </script>
 </body>
 </html>

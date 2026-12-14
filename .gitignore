@@ -1,3 +1,5 @@
 ﻿.claude/
 php/lib/email_log.txt
 php/lib/mail_config.php
+uploads/proofs/*
+!uploads/proofs/.htaccess

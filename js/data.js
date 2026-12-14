@@ -1,46 +1,44 @@
-// Shared data and helpers. Sample storage uses localStorage; PHP + MySQL will replace it.
-const SETTINGS = { open: 10 * 60, close: 19 * 60, step: 30, capacity: 2, depositRate: 0.4, shopPhone: "60168822238" };
+// Shared data and helpers. The menu and bookings live in MySQL; the pages load them through php/.
+// Keep these numbers in step with php/lib/booking_rules.php (the server checks them again).
+const SETTINGS = { open: 10 * 60, close: 19 * 60, step: 30, capacity: 2, maxPeople: 2, maxCartLines: 10, depositRate: 0.4, shopPhone: "60168822238" };
 
-// [name, normal price, promo price, placeholder minutes, enquiry only]
-const CATALOG = {
-  "Facial Treatment": [
-    ["Classic Facial",69,49,60],["Sinus (Resdung) Facial",89,69,60],["Scrubber Facial",99,79,60],
-    ["Dermaplanning Facial",119,99,60],["Oxy Facial",129,89,60],["Relaxing Cooling Facial",129,89,60],
-    ["Face Lifting Facial",129,89,60],["LED Light Hydro Facial",139,110,75],["Whitening Facial",150,120,75],
-    ["Acne Frequency Facial",150,120,75],["Dermapen Facial",159,130,90],["Oxy HA Serum Facial",160,130,75],
-    ["Whitening + Dermaplan Facial",190,160,90]],
-  "Skin Enhancement": [
-    ["Babyskin Booster",250,150,60,true],["DNA Salmon",250,180,60,true],["Placenta",220,100,60,true],
-    ["Acne Treatment",200,100,60],["Scars Treatment",220,100,60],["Pigmentation",220,100,60],
-    ["Eyebag / Wrinkle",180,100,45],["Eye Filler",450,300,45,true],["Cheek Filler",550,400,45,true],["Lips Filler",450,300,45,true]],
-  "Body Contouring": [
-    ["V-Shape Treatment (1 treatment)",300,200,60],["Lipofat Melting (1 set)",220,170,60],
-    ["Lipofat Melting (3 sets)",620,400,60],["Lipofat Melting (5 sets)",1020,700,60]],
-  "Waxing": [
-    ["Armpit Wax",59,49,30],["Hands Wax",69,59,45],["Legs Wax",79,69,60],["Eyebrow Wax",39,29,30],
-    ["Chest Wax",79,69,45],["Moustache Wax",25,15,30],["Brazilian Wax",180,170,60]],
-  "Waxing Combo": [
-    ["Eyebrow + Moustache",null,40,45],["Chest + Moustache",null,79,60],
-    ["Armpit + Hands",null,99,60],["Armpit + Legs",null,109,90]]
-};
-function defaultCatalog() {
-  const groups = [], services = [];
-  Object.keys(CATALOG).forEach((name, g) => {
-    groups.push({ id: "g" + g, name });
-    CATALOG[name].forEach(r => services.push({ id: "s" + services.length, group: "g" + g, name: r[0],
-      normal: r[1] || r[2], promo: r[1] ? r[2] : null, promoOn: !!r[1], available: true, enquire: !!r[4], minutes: r[3] }));
-  });
-  return { groups, services };
+// Copies of the server data, kept in memory while the page is open.
+let CATALOG_DATA = null;  // {groups, services} from php/services.php
+let ORDERS = [];          // orders (each with its treatments) from php/bookings.php (customer) or php/admin_bookings.php (admin)
+const BUSY = {};          // date -> [{start, minutes, qty}] places taken, from php/slots.php
+
+// Load the treatment menu. Returns true when it worked; shows a pop-up when it did not.
+async function loadCatalog() {
+  const r = await api("services.php");
+  if (!r.ok) { toast("The treatment menu could not be loaded. " + r.error, "error"); return false; }
+  CATALOG_DATA = { groups: r.groups, services: r.services };
+  return true;
 }
-
+// Load orders: your own as a customer, or all of them with admin = true.
+async function loadOrders(admin) {
+  const r = await api(admin ? "admin_bookings.php" : "bookings.php");
+  if (!r.ok) { toast("Bookings could not be loaded. " + r.error, "error"); return false; }
+  ORDERS = r.orders;
+  return true;
+}
+// Load the times already taken on one date (used by slotFree).
+async function loadBusy(date) {
+  const r = await api("slots.php?date=" + encodeURIComponent(date));
+  BUSY[date] = r.ok ? r.busy : [];
+  return r.ok;
+}
+// Small browser-storage helpers (auth.js keeps a display copy of the signed-in user).
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
 }
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
-const getBookings = () => load("zq_bookings", []);
-const getCatalog = () => load("zq_catalog", null) || defaultCatalog();
+const getOrders = () => ORDERS;
+// Every treatment of every order as one flat list; each line also carries its order's details
+// (ref, customer, status...). Used by the admin dashboard and reports.
+const orderLines = orders => orders.flatMap(o => o.items.map(l => Object.assign({}, o, l, { items: undefined })));
+const getCatalog = () => CATALOG_DATA || { groups: [], services: [] };
 const findService = id => getCatalog().services.find(s => s.id === id);
 const onPromo = s => s.promoOn && s.promo !== null;
 const priceOf = s => onPromo(s) ? s.promo : s.normal;
@@ -53,16 +51,47 @@ const today = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d
 const clock = m => ((Math.floor(m / 60) + 11) % 12 + 1) + ":" + pad(m % 60) + (m < 720 ? "am" : "pm");
 const digits = p => p.replace(/\D/g, "").replace(/^60/, "0");
 
-// A slot is free only if fewer than `capacity` active bookings overlap at every moment of it.
-function slotFree(date, start, mins) {
+// A time has room for qty people only if, at every moment of the treatment, the people already booked
+// plus qty fit in `capacity`. "extra" adds places that are not in the database yet (other cart lines).
+// Call loadBusy(date) first. The server checks again at checkout.
+function slotFree(date, start, mins, qty, extra) {
+  qty = qty || 1;
   const end = start + mins;
   if (end > SETTINGS.close) return false;
   const now = new Date();
   if (date < today() || (date === today() && start <= now.getHours() * 60 + now.getMinutes())) return false;
-  const busy = getBookings().filter(b => b.date === date && b.status !== "Declined" && b.start < end && b.start + b.minutes > start);
+  const busy = (BUSY[date] || []).concat(extra || []).filter(b => b.start < end && b.start + b.minutes > start);
   const points = [start].concat(busy.map(b => b.start).filter(t => t > start));
-  return points.every(t => busy.filter(b => b.start <= t && b.start + b.minutes > t).length < SETTINGS.capacity);
+  return points.every(t => busy.filter(b => b.start <= t && b.start + b.minutes > t).reduce((n, b) => n + (b.qty || 1), 0) + qty <= SETTINGS.capacity);
 }
+
+// ---- Cart ----
+// Kept in this browser (localStorage "zq_cart") so visitors can fill it before they register.
+// It holds only choices, never prices or personal details: [{key, service, date, start, qty}].
+// Prices always come from the menu, and the server checks everything again at checkout.
+function getCart() {
+  const c = load("zq_cart", []);
+  return Array.isArray(c) ? c.filter(l => l && typeof l.service === "string" && typeof l.date === "string" && Number.isInteger(l.start)) : [];
+}
+function saveCart(lines) {
+  const ok = save("zq_cart", lines);
+  drawCartBadge();
+  return ok;
+}
+const cartCount = () => getCart().length;
+// The cart lines on one date as busy places, leaving out the line being changed (skipKey).
+function cartBusy(date, skipKey) {
+  return getCart().filter(l => l.date === date && l.key !== skipKey).map(l => {
+    const s = findService(l.service);
+    return s ? { start: l.start, minutes: s.minutes, qty: l.qty } : null;
+  }).filter(Boolean);
+}
+// The small number on the Cart link in the header.
+function drawCartBadge() {
+  const n = cartCount();
+  document.querySelectorAll("[data-cart-count]").forEach(b => { b.textContent = n; b.classList.toggle("hide", !n); });
+}
+window.addEventListener("storage", e => { if (e.key === "zq_cart") drawCartBadge(); });
 // ---- Pop-up notifications ----
 // toast("Saved") shows a message now. toastNext() keeps one for the next page, for actions that change page.
 const TOAST_ICONS = { success: "M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z", error: "M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2zm0-4h-2V7h2z",
@@ -77,9 +106,12 @@ function toast(message, type) {
     document.body.appendChild(box);
     showPendingToast(); // a message carried over from the previous page goes first
   }
-  while (box.children.length >= 3) box.firstChild.remove();
+  // The same message again replaces the old one; at most 2 show at once (the oldest goes first).
+  [...box.children].forEach(old => { if (old.dataset.msg === message) old.remove(); });
+  while (box.children.length >= 2) box.firstChild.remove();
   const t = document.createElement("div");
   t.className = "toast " + type;
+  t.dataset.msg = message;
   t.setAttribute("role", type === "error" ? "alert" : "status");
   t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + TOAST_ICONS[type] + '"/></svg><span>' + esc(message) +
     '</span><button type="button" aria-label="Dismiss notification">&times;</button>';
@@ -102,11 +134,15 @@ function showPendingToast() {
 document.addEventListener("DOMContentLoaded", showPendingToast);
 
 const round2 = n => Math.round(n * 100) / 100;
-// One booking as the customer sees it: status, decline reason and deposit refund.
-const bookingCard = b => '<div class="box"><p><span class="badge ' + esc(b.status) + '">' + esc(b.status) + "</span> <b>" + esc(b.ref) + "</b></p>" +
-  "<p><b>" + esc(b.service) + "</b><br>" + esc(b.date) + ", " + clock(b.start) + " (" + b.minutes + " minutes)</p>" +
-  "<p>Price " + money(b.price) + " · Deposit " + money(b.deposit) + " · Balance at shop " + money(round2(b.price - b.deposit)) + "</p>" +
-  (b.reason ? "<p>Reason: " + esc(b.reason) + "</p>" : "") + (b.refund ? "<p>Deposit: " + esc(b.refund) + "</p>" : "") + "</div>";
+// The treatments of one order as a list: name, date, time, people and subtotal.
+const lineList = items => '<ul class="lines">' + items.map(l => "<li><b>" + esc(l.service) + "</b><br>" + esc(l.date) + ", " + clock(l.start) +
+  " (" + l.minutes + " min) · " + money(l.price) + " × " + l.qty + (l.qty > 1 ? " people" : " person") + " = <b>" + money(l.subtotal) + "</b></li>").join("") + "</ul>";
+// One order as the customer sees it: status, treatments, payment, decline reason, refund and receipt link.
+const orderCard = o => '<div class="box"><p><span class="badge ' + esc(o.status) + '">' + esc(o.status) + "</span> <b>" + esc(o.ref) + "</b></p>" +
+  lineList(o.items) +
+  "<p>Total " + money(o.total) + " · Deposit " + money(o.deposit) + " (" + esc(o.payStatus.toLowerCase()) + ") · Balance at shop " + money(o.balance) + "</p>" +
+  (o.reason ? "<p>Reason: " + esc(o.reason) + "</p>" : "") + (o.refund ? "<p>Deposit: " + esc(o.refund) + "</p>" : "") +
+  '<p><a class="btn light" href="receipt.html?ref=' + encodeURIComponent(o.ref) + '">View receipt</a></p></div>';
 const priceHtml = s => (onPromo(s) ? '<span class="old">' + money(s.normal) + "</span>" : "") + '<span class="price">' + money(priceOf(s)) + "</span>";
 
 function catalog(tabsId, gridId, cardHtml) {

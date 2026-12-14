@@ -1,0 +1,2 @@
+# Uploaded payment proofs are private: only php/payment_proof.php may read them.
+Require all denied

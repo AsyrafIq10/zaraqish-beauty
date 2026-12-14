@@ -13,7 +13,7 @@
 <body class="admin-page">
   <div class="admin-layout">
     <aside class="sidebar no-print">
-      <div class="brand"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</div>
+      <div class="brand"><img src="img/logo-96.jpg" srcset="img/logo-96.jpg 96w, img/logo-240.jpg 240w" sizes="48px" width="48" height="48" alt="Zaraqish logo">ZARAQISH</div>
       <nav class="side-nav" id="views" aria-label="Admin sections">
         <button type="button" class="side active" data-view="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v10H3zM13 3h8v6h-8zM13 11h8v10h-8zM3 15h8v6H3z"/></svg>Dashboard</button>
         <button type="button" class="side" data-view="users"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7z"/></svg>Users</button>
@@ -110,8 +110,22 @@
       </section>
 
       <section class="hide" id="reportsView">
-        <h1>Booking report</h1>
+        <h1 id="rTitle">Booking report</h1>
         <div class="box no-print" id="rFilters">
+          <div class="period-bar">
+            <div class="period-tabs" role="group" aria-label="Report period">
+              <button type="button" class="btn light" data-period="day">Daily</button>
+              <button type="button" class="btn light" data-period="week">Weekly</button>
+              <button type="button" class="btn light" data-period="month">Monthly</button>
+              <button type="button" class="btn light" data-period="custom">Custom</button>
+            </div>
+            <div class="period-nav">
+              <button type="button" class="btn light small-btn" id="rPrev" aria-label="Previous period">&#9664;</button>
+              <span id="rPeriodLabel" aria-live="polite"></span>
+              <button type="button" class="btn light small-btn" id="rNext" aria-label="Next period">&#9654;</button>
+              <button type="button" class="btn light small-btn" id="rToday">Today</button>
+            </div>
+          </div>
           <label for="rq">Search</label>
           <input id="rq" type="search" placeholder="Reference, customer name, phone or service">
           <div class="filters">
@@ -128,6 +142,9 @@
         </div>
         <p class="small" id="rDesc"></p>
         <div class="grid stats" id="rSummary"></div>
+        <h2 class="report-sub" id="rBreakTitle"></h2>
+        <div class="table-wrap"><table class="break-table" id="rBreak"></table></div>
+        <h2 class="report-sub">Every treatment</h2>
         <div class="table-wrap"><table id="rTable"></table></div>
       </section>
     </main>

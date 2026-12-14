@@ -1,77 +1,68 @@
-const me = requireRole("customer");
-if (!me) throw new Error("Login required");
-let step = 0, service = null, start = null, receipt = null;
+// Book page: choose a treatment, a date, a time and the number of people, then add it to the cart.
+// Open to everyone. Paying happens later, at checkout (checkout.html), which needs an account.
+let step = 0, service = null, start = null;
 const panels = document.querySelectorAll(".panel");
-const value = id => $(id).value.trim();
 // Show a message under the form and as a pop-up (errors only; an empty message just clears it).
 const say = m => { $("error").textContent = m; if (m) toast(m, "error"); };
 const niceDate = d => new Date(d + "T00:00").toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const qty = () => Number($("qty").value);
 
-const view = catalog("tabs", "list", s => '<div class="card ' + (service && service.id === s.id ? "selected" : "") + '"><h3>' + esc(s.name) + "</h3><p>" +
-  priceHtml(s) + '</p><p class="small">' + s.minutes + " minutes</p>" +
+let view = null; // the treatment tabs and cards, set up once the menu has loaded (see the end of this file)
+const serviceCard = s => '<div class="card ' + (service && service.id === s.id ? "selected" : "") + '"><h3>' + esc(s.name) + "</h3><p>" +
+  priceHtml(s) + '</p><p class="small">' + s.minutes + " minutes · per person</p>" +
   (!s.available ? '<button class="btn light" disabled>Not available</button>' : s.enquire ? '<button class="btn light" disabled>Enquire at shop</button>'
-             : '<button class="btn" data-id="' + s.id + '">' + (service && service.id === s.id ? "Selected" : "Select") + "</button>") + "</div>");
+             : '<button class="btn" data-id="' + s.id + '">' + (service && service.id === s.id ? "Selected" : "Select") + "</button>") + "</div>";
 
-function choose(id, quiet) {
+function choose(id) {
   const s = findService(id);
   if (!s || !s.available || s.enquire) return;
-  const changed = service && service.id !== s.id && start !== null;
   service = s; start = null; view.show(s.group);
-  if (!quiet) toast(s.name + " selected (" + money(priceOf(s)) + ", " + s.minutes + " minutes)." + (changed ? " Please choose the time again." : ""));
 }
 $("list").onclick = e => { if (e.target.dataset.id) { $("error").textContent = ""; choose(e.target.dataset.id); } };
 
+// Time buttons: a time is greyed out when it has no room for the chosen number of people,
+// counting bookings in the database and the treatments already in your cart.
 function drawSlots() {
   const date = $("date").value;
   let html = "";
   for (let t = SETTINGS.open; t < SETTINGS.close; t += SETTINGS.step) {
-    const free = date && slotFree(date, t, service.minutes);
+    const free = date && slotFree(date, t, service.minutes, qty(), cartBusy(date));
     html += '<button type="button" class="tab ' + (t === start ? "active" : "") + '" data-t="' + t + '"' + (free ? "" : " disabled") + ">" + clock(t) + "</button>";
   }
   $("slots").innerHTML = date ? html : '<p class="small">Pick a date to see times.</p>';
 }
+// Ask the server which places are taken on the chosen date, then redraw the time buttons.
+async function refreshSlots() {
+  const date = $("date").value;
+  if (date) await loadBusy(date);
+  if ($("date").value === date) drawSlots(); // ignore an old answer if the date changed meanwhile
+}
+const freeCount = () => $("slots").querySelectorAll("button:not([disabled])").length;
 $("date").min = today();
-$("date").onchange = () => {
+$("date").onchange = async () => {
   start = null; drawSlots();
   if (!$("date").value) return;
   if ($("date").value < today()) { say("Choose today or a later date."); return; }
-  const free = $("slots").querySelectorAll("button:not([disabled])").length;
+  $("slots").innerHTML = '<p class="small">Checking available times...</p>';
+  await refreshSlots();
+  const free = freeCount();
   $("error").textContent = "";
-  toast(niceDate($("date").value) + " selected. " + (free ? free + " time" + (free > 1 ? "s" : "") + " available." : "No times left on this day, try another date."), free ? "success" : "info");
+  if (!free) toast("No times left on " + niceDate($("date").value) + ". Please try another date.", "info");
+};
+$("qty").onchange = () => {
+  const had = start;
+  drawSlots();
+  const btn = $("slots").querySelector('[data-t="' + had + '"]');
+  if (had !== null && (!btn || btn.disabled)) { start = null; drawSlots(); toast("That time has no room for " + qty() + " people. Please choose another time.", "info"); }
 };
 $("slots").onclick = e => {
   if (!e.target.dataset.t) return;
   start = Number(e.target.dataset.t); drawSlots(); $("error").textContent = "";
-  toast("Time selected: " + clock(start) + " to " + clock(start + service.minutes) + " on " + niceDate($("date").value) + ".");
-};
-
-// Shrink the receipt so it fits in browser storage.
-$("receipt").onchange = () => {
-  const file = $("receipt").files[0];
-  receipt = null; $("error").textContent = "";
-  if (!file) return;
-  if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 2 * 1024 * 1024) {
-    say("Receipt must be a JPG or PNG of 2MB or less."); $("receipt").value = ""; return;
-  }
-  const img = new Image(), url = URL.createObjectURL(file);
-  img.onload = () => {
-    const scale = Math.min(1, 700 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = img.width * scale; c.height = img.height * scale;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    receipt = c.toDataURL("image/jpeg", 0.7); URL.revokeObjectURL(url);
-    toast("Receipt uploaded: " + file.name);
-  };
-  img.onerror = () => { say("That file is not a readable image."); $("receipt").value = ""; };
-  img.src = url;
 };
 
 function problem() {
-  if (step === 0 && !service) return "Select a service.";
+  if (step === 0 && !service) return "Select a treatment.";
   if (step === 1 && start === null) return "Choose a date and an available time.";
-  if (step === 2 && !/^01\d{8,9}$/.test(who().phone || "")) return "Add your phone number in your profile before booking, so the shop can reach you.";
-  if (step === 3 && !$("agree").checked) return "Tick the box to continue.";
-  if (step === 4 && !receipt) return "Upload your deposit receipt.";
   return "";
 }
 
@@ -79,71 +70,56 @@ function show() {
   panels.forEach((p, i) => p.classList.toggle("hide", i !== step));
   document.querySelectorAll("#steps li").forEach((li, i) => li.classList.toggle("on", i <= step));
   $("back").disabled = step === 0;
-  $("next").textContent = step === 4 ? "Submit booking" : "Next";
-  if (step === 1) drawSlots();
-  if (step === 2) drawWho();
-  if (step === 3) $("summary").innerHTML = "<p><b>" + esc(service.name) + "</b><br>" + $("date").value + ", " + clock(start) +
-    " (" + service.minutes + " minutes)</p><p>" + esc(who().name) + "<br>" + esc(who().phone) + (who().email ? "<br>" + esc(who().email) : "") + "</p>" +
-    (value("notes") ? "<p>Notes: " + esc(value("notes")) + "</p>" : "") + "<p>Price: " + money(priceOf(service)) +
-    "<br><b>Pay now (40% deposit): " + money(depositOf(priceOf(service))) + "</b><br>Balance at shop: " +
-    money(Math.round((priceOf(service) - depositOf(priceOf(service))) * 100) / 100) + "</p>";
-  if (step === 4) $("pay").innerHTML = "<p><b>Deposit (40%): " + money(depositOf(priceOf(service))) +
-    '</b></p><p>Bank: Maybank<br>Account: 123456789</p><p>DuitNow QR:</p><img class="qr" src="img/qr.jpg" alt="DuitNow QR code">' +
-    "<p><b>Sample details. Do not pay.</b></p>";
+  $("next").textContent = step === 1 ? "Add to cart" : "Next";
+  if (step === 1) {
+    $("chosen").innerHTML = "<p><b>" + esc(service.name) + "</b><br>" + priceHtml(service) + ' <span class="small">per person · ' + service.minutes + " minutes</span></p>";
+    drawSlots(); refreshSlots();
+  }
 }
 
-function submit() {
-  const date = $("date").value;
-  const latest = findService(service.id);
-  if (!latest || !latest.available || latest.enquire || priceOf(latest) !== priceOf(service) || latest.minutes !== service.minutes) {
-    service = null; start = null; receipt = null; $("receipt").value = ""; step = 0; view.draw(); show();
-    say("That service has just changed. Please choose again."); return;
-  }
-  if (!slotFree(date, start, service.minutes)) {
-    start = null; step = 1; show(); say("That time has just been taken. Choose another."); return;
-  }
-  const bookings = getBookings();
-  const ref = "ZQ-" + Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "X");
-  bookings.push({ ref, user: me.username, service: service.name, price: priceOf(service), deposit: depositOf(priceOf(service)), date, start,
-    minutes: service.minutes, name: who().name, phone: who().phone, email: who().email || "",
-    notes: value("notes"), receipt, status: "Pending", reason: "", refund: "", created: new Date().toISOString() });
-  if (!save("zq_bookings", bookings)) { say("This browser could not save the booking. Check storage settings or reset the demo data."); return; }
-  toast("Booking submitted. Your reference is " + ref + ".");
-  if (who().email) {
-    api("notify_booking.php", {
-      event: "submitted", email: who().email, name: who().name,
-      ref, service: service.name, date, time: clock(start)
-    });
-  }
+// Put the choice in the cart (this browser only), then offer the cart or another treatment.
+function addToCart() {
+  const cart = getCart(), date = $("date").value, n = qty();
+  if (cart.length >= SETTINGS.maxCartLines) { say("Your cart is full (" + SETTINGS.maxCartLines + " treatments). Check out first, then book more."); return; }
+  if (cart.some(l => l.service === service.id && l.date === date && l.start === start)) { say("That treatment at that time is already in your cart. Change the number of people in the cart instead."); return; }
+  if (!slotFree(date, start, service.minutes, n, cartBusy(date))) { start = null; drawSlots(); say("That time has no room left. Choose another time."); return; }
+  cart.push({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), service: service.id, date, start, qty: n });
+  if (!saveCart(cart)) { say("This browser could not save your cart. Check its storage settings."); return; }
+  toast("Added to cart: " + service.name + " (" + n + (n > 1 ? " people" : " person") + ").");
   [...panels, $("buttons"), $("steps")].forEach(el => el.classList.add("hide"));
   $("done").classList.remove("hide");
-  $("done").innerHTML = '<h2>Booking received</h2><div class="box"><p>Your reference: <b id="newRef">' + ref +
-    '</b></p><p><span class="badge Pending">Pending</span> The shop will check your deposit, then confirm or decline.</p></div>' +
-    '<p class="small">You can follow its status under My Booking.</p><a class="btn" href="check.html">See my bookings</a>';
+  $("done").innerHTML = '<h2>Added to your cart</h2><div class="box"><p><b>' + esc(service.name) + "</b><br>" + niceDate(date) + ", " + clock(start) +
+    " to " + clock(start + service.minutes) + "<br>" + n + (n > 1 ? " people" : " person") + " · " + money(round2(priceOf(service) * n)) + "</p></div>" +
+    '<p class="small">Your cart has ' + cart.length + " treatment" + (cart.length > 1 ? "s" : "") + ". Nothing is booked until you check out.</p>" +
+    '<div class="row"><a class="btn" href="cart.html">Go to cart</a><button type="button" class="btn light" id="another">Add another treatment</button></div>';
+  $("another").onclick = () => {
+    service = null; start = null; step = 0; $("date").value = ""; $("qty").value = "1";
+    $("done").classList.add("hide"); [$("buttons"), $("steps")].forEach(el => el.classList.remove("hide"));
+    view.draw(); show(); window.scrollTo(0, 0);
+  };
 }
 
-const STEP_DONE = ["Service confirmed.", "Date and time confirmed.", "Details confirmed.", "Terms accepted. Please pay the deposit."];
 $("next").onclick = () => {
   const msg = problem();
   say(msg);
   if (msg) return;
-  if (step === 2 && value("notes") !== (who().notes || "")) toast("Notes saved for this booking.");
-  if (step === 4) submit(); else { toast(STEP_DONE[step], "info"); step++; show(); }
+  if (step === 1) addToCart(); else { step++; show(); }
 };
 $("back").onclick = () => { $("error").textContent = ""; step--; show(); };
 
-// Contact details come from the customer's account; only the notes can be changed per booking.
-const who = () => currentUser() || me;
-function drawWho() {
-  const u = who();
-  $("who").innerHTML = "<p><b>" + esc(u.name) + "</b><br>" + (u.phone ? esc(u.phone) : '<span class="error">No phone number yet</span>') +
-    (u.email ? "<br>" + esc(u.email) : "") + '</p><p class="small"><a href="profile.html" target="_blank" rel="noopener">Edit in my profile</a> (opens a new tab, your booking stays here)</p>';
-}
-window.addEventListener("storage", e => { if (e.key === "zq_users" && step === 2) { drawWho(); $("error").textContent = ""; toast("Your profile details were updated.", "info"); } });
-$("notes").value = me.notes || "";
-
-const preset = new URLSearchParams(location.search).get("service");
-choose(preset, true);
-if (service) toast(service.name + " selected. Press Next to choose a date.");
-else if (preset) toast("That service cannot be booked online. Please choose another.", "info");
-show();
+// Start: load the menu from the server, then show step 1 (or step 2 when the Services page sent a treatment).
+(async () => {
+  const u = currentUser();
+  if (u && u.role === "admin") {
+    document.querySelector("main").innerHTML = '<h1>Book an appointment</h1><p class="box">Bookings are made by customers. Use the admin area to manage them.</p>';
+    return;
+  }
+  $("list").innerHTML = '<p class="small">Loading treatments...</p>';
+  await loadCatalog();
+  view = catalog("tabs", "list", serviceCard);
+  const preset = new URLSearchParams(location.search).get("service");
+  choose(preset);
+  if (service) step = 1;
+  else if (preset) toast("That treatment cannot be booked online. Please choose another.", "info");
+  show();
+})();

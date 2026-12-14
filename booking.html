@@ -7,43 +7,30 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/data.js"></script>
   <script src="js/auth.js"></script>
-  <script>requireRole("customer");</script>
 </head>
 <body>
-  <header><nav>
-    <a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>
-    <a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a><a class="push" href="login.html">Login</a>
-  </nav></header>
+  <header><nav></nav></header>
   <main>
     <h1>Book an appointment</h1>
-    <ol class="steps" id="steps"><li>Service</li><li>Date &amp; time</li><li>Details</li><li>Review</li><li>Deposit</li></ol>
+    <ol class="steps" id="steps"><li>Treatment</li><li>Date, time &amp; people</li><li>Add to cart</li></ol>
 
     <section class="panel">
-      <h2>Choose one service</h2>
+      <h2>Choose a treatment</h2>
       <div class="tabs" id="tabs"></div>
       <div class="grid" id="list"></div>
     </section>
     <section class="panel hide narrow">
-      <h2>Choose date and time</h2>
+      <h2>Choose date, time and people</h2>
+      <div class="box" id="chosen"></div>
       <label for="date">Date</label><input type="date" id="date">
+      <label for="qty">Number of people</label>
+      <select id="qty" aria-describedby="qtyHelp">
+        <option value="1">1 person</option>
+        <option value="2">2 people (same treatment, same time)</option>
+      </select>
+      <p class="small" id="qtyHelp">The shop can take 2 customers at the same time.</p>
+      <p class="fieldname">Time</p>
       <div class="tabs" id="slots"></div>
-    </section>
-    <section class="panel hide narrow">
-      <h2>Your details</h2>
-      <div class="box" id="who"></div>
-      <label for="notes">Notes: allergies, skin concerns (optional)</label><textarea id="notes" maxlength="300" rows="3" aria-describedby="notesHelp"></textarea>
-      <p class="small" id="notesHelp">Filled in from your profile. Changes here apply to this booking only.</p>
-    </section>
-    <section class="panel hide narrow">
-      <h2>Review</h2>
-      <div class="box" id="summary"></div>
-      <label><input type="checkbox" id="agree">I agree to the deposit terms and to the use of my details for this booking.</label>
-    </section>
-    <section class="panel hide narrow">
-      <h2>Pay the deposit</h2>
-      <div class="box" id="pay"></div>
-      <label for="receipt">Upload receipt (JPG or PNG, max 2MB) *</label>
-      <input type="file" id="receipt" accept="image/jpeg,image/png">
     </section>
 
     <p class="error" id="error" role="alert"></p>

@@ -2,14 +2,25 @@
 // Builds one card per service category from the service list, then lets people
 // move between them with the arrow buttons, the dots, swiping, or the keyboard.
 
-// Photo for each category (by category id). A category the admin adds later uses the logo.
+// Photo for each category, by category id ("g" + the id in the MySQL categories table).
+// file = the original, small = the name of its smaller copies (small-480.jpg, small-800.jpg), w/h = original size.
+// A category the admin adds later uses the logo.
 const SERVICE_IMAGES = {
-  g0: "facial.jpeg",        // Facial Treatment
-  g1: "skin.jpeg",          // Skin Enhancement
-  g2: "body.jpeg",          // Body Contouring
-  g3: "waxing.jpeg",        // Waxing
-  g4: "combo waxing.jpeg"   // Waxing Combo
+  g1: { file: "facial.jpeg", small: "facial", w: 1080, h: 1080 },             // Facial Treatment
+  g2: { file: "skin.jpeg", small: "skin", w: 810, h: 1080 },                  // Skin Enhancement
+  g3: { file: "body.jpeg", small: "body", w: 960, h: 1280 },                  // Body Contouring
+  g4: { file: "waxing.jpeg", small: "waxing", w: 1080, h: 1080 },             // Waxing
+  g5: { file: "combo waxing.jpeg", small: "combo-waxing", w: 1080, h: 1080 }  // Waxing Combo
 };
+// A card is about 420px wide on a computer and most of the screen on a phone.
+function slideImg(id) {
+  const p = SERVICE_IMAGES[id];
+  const attrs = ' sizes="(max-width: 600px) 82vw, 420px" loading="lazy" decoding="async" alt="" draggable="false">';
+  if (!p) return '<img src="img/logo-480.jpg" srcset="img/logo-480.jpg 480w, img/logo.jpg 600w" width="600" height="600"' + attrs;
+  const base = "img/services/" + p.small;
+  const set = [480, 800].filter(w => w < p.w - 20).map(w => base + "-" + w + ".jpg " + w + "w").concat("img/services/" + encodeURI(p.file) + " " + p.w + "w");
+  return '<img src="' + base + '-480.jpg" srcset="' + set.join(", ") + '" width="' + p.w + '" height="' + p.h + '"' + attrs;
+}
 
 const ARROW_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
@@ -25,9 +36,8 @@ function buildSlider() {
   const data = getCatalog();
   stage.innerHTML = data.groups.map((g, i) => {
     const count = data.services.filter(s => s.group === g.id).length;
-    const src = SERVICE_IMAGES[g.id] ? "img/services/" + encodeURI(SERVICE_IMAGES[g.id]) : "img/logo.jpg";
     return '<article class="slide" data-i="' + i + '" aria-roledescription="slide" aria-label="' + (i + 1) + " of " + data.groups.length + ": " + esc(g.name) + '">' +
-      '<img src="' + esc(src) + '" alt="" draggable="false">' +
+      slideImg(g.id) +
       '<span class="slide-tag">' + count + (count === 1 ? " treatment" : " treatments") + "</span>" +
       '<div class="slide-band"><h3>' + esc(g.name) + "</h3>" +
       '<a class="slide-btn" href="services.html#' + esc(g.id) + '">Explore ' + ARROW_ICON + "</a></div></article>";
@@ -101,7 +111,5 @@ stage.addEventListener("click", e => {
 // 6. Keep the cards in place when the window is resized (the card size changes on phones)
 window.addEventListener("resize", update);
 
-buildSlider();
-
-// If the admin changes the services in another tab, rebuild the page
-window.addEventListener("storage", () => location.reload());
+// Load the categories from the database (php/services.php), then build the cards
+loadCatalog().then(buildSlider);
