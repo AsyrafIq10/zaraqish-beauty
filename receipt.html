@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole(["customer", "admin"]);</script>
+</head>
+<body class="receipt-page">
+  <header><nav></nav></header>
+  <main>
+    <div class="row no-print receipt-actions">
+      <a class="btn light" id="backLink" href="check.html">Back to my bookings</a>
+      <button type="button" class="btn" id="print">Print / Save as PDF</button>
+    </div>
+    <article class="receipt-doc" id="receipt" aria-live="polite"><p class="small">Loading receipt...</p></article>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script src="js/receipt.js"></script>
+</body>
+</html>

@@ -2,9 +2,13 @@
 // The PHP session is the only real login. The browser keeps a display-only copy of the signed-in user
 // (no password) in localStorage "zq_me" so pages can draw at once; it is checked against php/me.php on
 // every page load, and every PHP endpoint checks the session itself.
-// Pages that need a login, and which role may open them.
-const PAGE_ROLES = { "booking.html": "customer", "check.html": "customer", "profile.html": "customer", "admin.html": "admin" };
-const PAGES = ["index.html", "services.html", "login.html", "register.html", "gallery.html", "contact.html"].concat(Object.keys(PAGE_ROLES));
+// Pages that need a login, and which role (or roles) may open them.
+// booking.html and cart.html are open to everyone: visitors fill a cart, then register at checkout.
+const PAGE_ROLES = { "checkout.html": "customer", "check.html": "customer", "profile.html": "customer", "admin.html": "admin",
+  "receipt.html": ["customer", "admin"] };
+const PAGES = ["index.html", "services.html", "login.html", "register.html", "gallery.html", "contact.html", "booking.html", "cart.html"]
+  .concat(Object.keys(PAGE_ROLES));
+const roleAllows = (role, u) => !!u && (Array.isArray(role) ? role.includes(u.role) : role === u.role);
 let GUARD_ROLE = null;
 let CSRF = null;
 
@@ -62,6 +66,7 @@ async function logIn(email, password) {
 async function logOut() {
   await api("logout.php", {});
   cacheUser(null);
+  try { localStorage.removeItem("zq_cart"); } catch (e) {} // the next person on this device starts with an empty cart
   toastNext("You have logged out.", "info");
   location.href = "index.html";
 }
@@ -131,7 +136,7 @@ function safeNext(next) {
 // Where a user should land: the requested page if their role may open it, otherwise their home page.
 function destination(next, u) {
   const role = next ? PAGE_ROLES[next.split(/[?#]/)[0]] : undefined;
-  return next && (!role || role === u.role) ? next : homeFor(u);
+  return next && (!role || roleAllows(role, u)) ? next : homeFor(u);
 }
 
 // Asked once per page load; pages can wait on it.
@@ -142,8 +147,8 @@ const SERVER_CHECK = refreshMe();
 function requireRole(role) {
   GUARD_ROLE = role;
   const u = currentUser();
-  if (u && u.role === role) {
-    SERVER_CHECK.then(s => { if (s !== undefined && !(s && s.role === role)) location.reload(); });
+  if (roleAllows(role, u)) {
+    SERVER_CHECK.then(s => { if (s !== undefined && !roleAllows(role, s)) location.reload(); });
     return u;
   }
   document.documentElement.style.display = "none";
@@ -153,22 +158,26 @@ function requireRole(role) {
   return null;
 }
 
+const CART_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18a2 2 0 100 4 2 2 0 000-4zm10 0a2 2 0 100 4 2 2 0 000-4zM5.2 4H2V2h4.8l.9 2H21l-3 9H8.4l-.9 2H19v2H4.4l2.4-4.6z"/></svg>';
 const USER_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7z"/></svg>';
 function renderNav() {
   const nav = document.querySelector("header nav");
   if (!nav) return;
   const u = currentUser();
-  const brand = '<a class="brand" href="index.html"><img src="img/logo.jpg" alt="Zaraqish logo">ZARAQISH</a>';
+  const brand = '<a class="brand" href="index.html"><img src="img/logo-96.jpg" srcset="img/logo-96.jpg 96w, img/logo-240.jpg 240w" sizes="48px" width="48" height="48" alt="Zaraqish logo">ZARAQISH</a>';
+  // Cart sits on the right, just before Login (or the profile menu); the two stay together when the header wraps.
+  const cartLink = '<a href="cart.html" class="cart-link">' + CART_ICON + 'Cart <span class="cart-count hide" data-cart-count aria-label="items in cart"></span></a>';
   const visitorLinks = '<a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="contact.html">Contact Us</a>';
   const customerLinks = '<a href="index.html">Home</a><a href="services.html">Services</a><a href="booking.html">Book</a><a href="check.html">My Booking</a>';
   const out = '<button type="button" class="linkish" data-logout>Logout</button>';
-    nav.innerHTML = !u ? brand + visitorLinks + '<a class="push" href="login.html">' + USER_ICON + " Login</a>"
+    nav.innerHTML = !u ? brand + visitorLinks + '<div class="nav-end">' + cartLink + '<a class="push" href="login.html">' + USER_ICON + " Login</a></div>"
     : u.role === "admin" ? brand + '<a class="push" href="admin.html">' + USER_ICON + " Admin</a>" + out
-    : brand + customerLinks + '<div class="user-menu push"><button type="button" class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">' +
+    : brand + customerLinks + '<div class="nav-end">' + cartLink + '<div class="user-menu push"><button type="button" class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">' +
         USER_ICON + "<span>" + esc(u.name) + '</span><svg class="caret" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l7 8 7-8z"/></svg></button>' +
         '<div class="user-drop hide" id="userMenu" role="menu"><a role="menuitem" href="profile.html">Profile</a>' +
-        '<button type="button" role="menuitem" data-logout>Logout</button></div></div>';
+        '<button type="button" role="menuitem" data-logout>Logout</button></div></div></div>';
   nav.querySelectorAll("a:not(.brand)").forEach(a => { if (a.getAttribute("href") === thisPage()) a.setAttribute("aria-current", "page"); });
+  drawCartBadge();
 }
 
 function setUserMenu(open) {
@@ -195,6 +204,6 @@ document.addEventListener("keydown", e => {
 window.addEventListener("storage", e => {
   if (e.key !== "zq_me" && e.key !== null) return;
   const u = currentUser();
-  if (GUARD_ROLE && !(u && u.role === GUARD_ROLE)) location.reload();
+  if (GUARD_ROLE && !roleAllows(GUARD_ROLE, u)) location.reload();
   else { renderNav(); if (e.key === "zq_me") toast(u ? "Signed in as " + u.name + " in another tab." : "You were logged out in another tab.", "info"); }
 });

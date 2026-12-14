@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Zaraqish</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script>requireRole("customer");</script>
+</head>
+<body>
+  <header><nav></nav></header>
+  <main>
+    <h1>Checkout</h1>
+    <ol class="steps" id="steps"><li>Your details</li><li>Review</li><li>Pay deposit</li></ol>
+
+    <section class="panel narrow">
+      <h2>Your details</h2>
+      <div class="box" id="who"></div>
+      <label for="notes">Notes: allergies, skin concerns (optional)</label><textarea id="notes" maxlength="300" rows="3" aria-describedby="notesHelp"></textarea>
+      <p class="small" id="notesHelp">Filled in from your profile. Changes here apply to this booking only.</p>
+    </section>
+
+    <section class="panel hide">
+      <h2>Review your booking</h2>
+      <div id="summary"></div>
+      <label><input type="checkbox" id="agree">I agree to pay a 40% deposit now (refunded if the shop declines my booking) and to the use of my details for this booking.</label>
+    </section>
+
+    <section class="panel hide narrow">
+      <h2>Pay the deposit</h2>
+      <p id="payAmount"></p>
+      <fieldset class="pay-methods">
+        <legend>Payment method</legend>
+        <label class="pay-option"><input type="radio" name="method" value="card" checked>
+          <span><b>Demo card</b><br><span class="small">Paid straight away</span></span></label>
+        <label class="pay-option"><input type="radio" name="method" value="duitnow">
+          <span><b>DuitNow transfer</b><br><span class="small">Upload your payment proof; the shop checks it</span></span></label>
+      </fieldset>
+
+      <div class="pay-card" id="cardBox">
+        <p class="demo-note"><b>Demo payment only. Never enter a real card.</b><br>
+          Test card: 4242 4242 4242 4242, any future expiry date, any 3-digit CVV.<br>
+          4000 0000 0000 0002 shows what a declined card looks like.</p>
+        <label for="cName">Name on card</label><input id="cName" autocomplete="off" maxlength="60">
+        <label for="cNumber">Card number</label><input id="cNumber" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="4242 4242 4242 4242">
+        <div class="pay-row">
+          <div><label for="cExpiry">Expiry (MM/YY)</label><input id="cExpiry" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="12/28"></div>
+          <div><label for="cCvv">CVV</label><input id="cCvv" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="123"></div>
+        </div>
+      </div>
+
+      <div class="pay-card hide" id="duitnowBox">
+        <p>Bank: Maybank<br>Account: 123456789<br>DuitNow QR:</p>
+        <img class="qr" src="img/qr-520.jpg" srcset="img/qr-520.jpg 520w, img/qr.jpg 760w" sizes="260px" width="760" height="1080" loading="lazy" decoding="async" alt="DuitNow QR code">
+        <p><b>Sample details. Do not pay.</b></p>
+        <label for="proof">Upload payment proof (JPG or PNG, max 2MB) *</label>
+        <input type="file" id="proof" accept="image/jpeg,image/png">
+      </div>
+    </section>
+
+    <p class="error" id="error" role="alert"></p>
+    <div class="row" id="buttons">
+      <button class="btn light" id="back">Back</button>
+      <button class="btn" id="next">Next</button>
+    </div>
+  </main>
+  <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
+  <script src="js/checkout.js"></script>
+</body>
+</html>

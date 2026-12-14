@@ -20,7 +20,7 @@ $categories = [];
 $resCat = $conn->query(
     'SELECT c.name AS category,
             COUNT(s.id) AS service_count,
-            COALESCE(ROUND(AVG(COALESCE(s.promo_price, s.normal_price)), 2), 0) AS avg_price
+            COALESCE(ROUND(AVG(IF(s.promo_on = 1 AND s.promo_price IS NOT NULL, s.promo_price, s.normal_price)), 2), 0) AS avg_price
      FROM categories c
      LEFT JOIN services s ON s.category_id = c.id AND s.is_available = 1
      GROUP BY c.id, c.name
@@ -41,7 +41,7 @@ while ($row = $resUsers->fetch_assoc()) {
 }
 
 $appointments = ['pending' => 0, 'confirmed' => 0, 'declined' => 0, 'cancelled' => 0, 'completed' => 0];
-$resAppt = $conn->query('SELECT status, COUNT(*) AS total FROM appointments GROUP BY status');
+$resAppt = $conn->query('SELECT status, COUNT(*) AS total FROM orders GROUP BY status');
 while ($row = $resAppt->fetch_assoc()) {
     $appointments[$row['status']] = (int) $row['total'];
 }

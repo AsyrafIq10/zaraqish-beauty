@@ -2,16 +2,25 @@
 // click it again to put it back. Needs GSAP + Draggable + InertiaPlugin (loaded in gallery.html).
 
 // 1. Your photos. Change the captions to describe each picture.
+// w and h are the original photo's size. Smaller copies (N-480.jpg, N-800.jpg) sit next to each original,
+// and the browser picks the smallest one that still looks sharp (srcset).
 const GALLERY = [
-  { src: "img/gallery/1.jpeg", caption: "Photo 1" },
-  { src: "img/gallery/2.jpeg", caption: "Photo 2" },
-  { src: "img/gallery/3.jpeg", caption: "Photo 3" },
-  { src: "img/gallery/4.jpeg", caption: "Photo 4" },
-  { src: "img/gallery/5.jpeg", caption: "Photo 5" },
-  { src: "img/gallery/6.jpeg", caption: "Photo 6" },
-  { src: "img/gallery/7.jpeg", caption: "Photo 7" },
-  { src: "img/gallery/8.jpeg", caption: "Photo 8" }
+  { n: 1, w: 960, h: 1280, caption: "Photo 1" },
+  { n: 2, w: 1080, h: 1080, caption: "Photo 2" },
+  { n: 3, w: 960, h: 1280, caption: "Photo 3" },
+  { n: 4, w: 960, h: 1280, caption: "Photo 4" },
+  { n: 5, w: 960, h: 1280, caption: "Photo 5" },
+  { n: 6, w: 960, h: 1280, caption: "Photo 6" },
+  { n: 7, w: 1242, h: 1242, caption: "Photo 7" },
+  { n: 8, w: 720, h: 1280, caption: "Photo 8" }
 ];
+// A photo is about 175px on the desk and twice that when enlarged, so it is sized for 350px.
+function photoImg(p) {
+  const base = "img/gallery/" + p.n;
+  const set = [480, 800].filter(w => w < p.w).map(w => base + "-" + w + ".jpg " + w + "w").concat(base + ".jpeg " + p.w + "w");
+  return '<img src="' + base + '-480.jpg" srcset="' + set.join(", ") + '" sizes="350px" width="' + p.w + '" height="' + p.h +
+    '" decoding="async" alt="' + esc(p.caption) + '">';
+}
 
 gsap.registerPlugin(Draggable, InertiaPlugin);
 
@@ -27,7 +36,7 @@ function random(min, max) {
 function buildPhotos() {
   board.innerHTML = GALLERY.map((p, i) =>
     '<div class="drag" data-i="' + i + '"><figure class="spin">' +
-    '<img src="' + esc(p.src) + '" alt="' + esc(p.caption) + '">' +
+    photoImg(p) +
     '<figcaption>' + esc(p.caption) + '</figcaption></figure></div>').join("");
 }
 

@@ -20,7 +20,7 @@
       <button type="button" class="tab" data-f="Declined">Declined</button>
     </div>
     <div class="narrow" id="result" role="status"></div>
-    <p><a class="btn" href="booking.html">Book another</a></p>
+    <p><a class="btn" href="booking.html">Book another</a> <a class="btn light" href="cart.html">Go to cart</a></p>
   </main>
   <footer>Zaraqish Beauty Spa &amp; Aesthetic Centre<br>Open daily 10:00am to 7:00pm</footer>
   <script>
@@ -28,10 +28,9 @@
     function drawMine() {
       const me = currentUser();
       if (!me) return;
-      const mine = getBookings().filter(b => b.user === me.username)
-        .sort((a, b) => b.date.localeCompare(a.date) || b.start - a.start);
+      const mine = getOrders(); // already only yours, newest first (from php/bookings.php)
       const list = mine.filter(b => !show || b.status === show);
-      $("result").innerHTML = list.length ? list.map(bookingCard).join("")
+      $("result").innerHTML = list.length ? list.map(orderCard).join("")
         : '<p class="box">' + (mine.length ? "No " + show.toLowerCase() + " bookings." : "You have not made any bookings yet.") + "</p>";
     }
     $("filter").onclick = e => {
@@ -42,18 +41,21 @@
       const n = $("result").querySelectorAll(".box .badge").length;
       toast("Showing " + n + " " + (show ? show.toLowerCase() + " " : "") + "booking" + (n === 1 ? "" : "s") + ".", "info");
     };
-    drawMine();
-    // Tell the customer when the shop updates one of their bookings while this page is open.
+    // Tell the customer when the shop updates one of their bookings while this page is open:
+    // ask the server again every 30 seconds and compare the statuses.
     let known = {};
-    const snapshot = () => { const me = currentUser(); known = {}; getBookings().filter(b => me && b.user === me.username).forEach(b => { known[b.ref] = b.status; }); };
-    snapshot();
-    window.addEventListener("storage", e => {
-      if (e.key !== "zq_bookings") return;
-      const me = currentUser();
-      getBookings().filter(b => me && b.user === me.username && known[b.ref] && known[b.ref] !== b.status)
-        .forEach(b => toast("Booking " + b.ref + " is now " + b.status.toLowerCase() + ".", b.status === "Declined" ? "error" : "success"));
+    const snapshot = () => { known = {}; getOrders().forEach(b => { known[b.ref] = b.status + "|" + b.refund; }); };
+    async function refresh() {
+      if (!(await loadOrders())) return;
+      getOrders().filter(b => known[b.ref] && known[b.ref] !== b.status + "|" + b.refund)
+        .forEach(b => toast("Booking " + b.ref + " is now " + (b.refund || b.status).toLowerCase() + ".", b.status === "Declined" && !b.refund ? "error" : "success"));
       snapshot(); drawMine();
-    });
+    }
+    (async () => {
+      $("result").innerHTML = '<p class="small">Loading your bookings...</p>';
+      await loadOrders(); snapshot(); drawMine();
+      setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+    })();
   </script>
 </body>
 </html>
